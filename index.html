@@ -532,11 +532,11 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Guest Signup Modal (No Email) -->
+  <!-- Guest Signup Modal -->
   <div class="backdrop" id="guestSignupModal" onclick="if(event.target===this) closeModal('guestSignupModal')">
     <form class="modal" onsubmit="submitGuestSignup(event)">
       <h3>Create Guest Account</h3>
-      <p>Sign up with a username and password</p>
+      <p>Choose a username and password</p>
       <div style="margin-bottom:10px;">
         <label class="lbl" for="guestNewUser">Username</label>
         <input type="text" id="guestNewUser" autocomplete="username" required />
@@ -553,7 +553,7 @@
     </form>
   </div>
 
-  <!-- Admin Create Account Modal (No Email) -->
+  <!-- Admin Create Account Modal -->
   <div class="backdrop" id="adminCreateAccountModal" onclick="if(event.target===this) closeModal('adminCreateAccountModal')">
     <form class="modal" onsubmit="submitAdminCreateAccount(event)">
       <h3>Create Account</h3>
@@ -627,7 +627,7 @@
     const SUPABASE_KEY = "sb_publishable_GA7iZ8hXmJTYlz_izqsiDA_nJAngfh_";
     const MATCHES_TABLE = "cricket_matches";
     const PROFILES_TABLE = "profiles";
-    const AUTH_EMAIL_DOMAIN = "bc-users.invalid";
+    const SESSION_KEY = "bc_session_profile_v1";
 
     const FORMAT_RULES = {
       T20: { label: "T20", maxOvers: 20, singleInnings: false, isTest: false, sixAndOut: false },
@@ -655,17 +655,22 @@
     let toastTimer = null;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const sbSignup = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
 
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const fmtOv = (b) => `${Math.floor(b / 6)}.${b % 6}`;
     const norm = (v) => String(v ?? "").trim().toLowerCase();
-    const toInternalAuthEmail = (username) => {
-      const slug = norm(username).replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "") || "user";
-      return `${slug}@${AUTH_EMAIL_DOMAIN}`;
-    };
+
+    function makeSalt() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(`${salt}:${password}`);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
     function isAdmin() { return currentProfile?.role === "admin"; }
     function isPlayer() { return currentProfile?.role === "player"; }
@@ -686,8 +691,17 @@
 
     /* Cloud Sync */
     async function loadProfiles() {
-      const { data, error } = await sb.from(PROFILES_TABLE).select("id,username,role,created_at").order("username", { ascending: true });
-      if (!error && Array.isArray(data)) cloudProfiles = data;
+      const { data, error } = await sb.from(PROFILES_TABLE).select("id,username,role,password_hash,password_salt,created_at").order("username", { ascending: true });
+      if (!error && Array.isArray(data)) {
+        cloudProfiles = data;
+        if (currentProfile?.id) {
+          const fresh = data.find((p) => p.id === currentProfile.id);
+          if (fresh) {
+            currentProfile = { id: fresh.id, username: fresh.username, role: fresh.role };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
+          }
+        }
+      }
       populatePlayerPickers();
       if (document.getElementById("adminHubScreen").style.display !== "none") renderAdminAccounts();
     }
@@ -748,12 +762,7 @@
       setInterval(() => { if (!document.hidden) refreshMatchesFromCloud(); }, 15000);
     }
 
-    /* Auth */
-    async function loadCurrentProfile(userId) {
-      const { data } = await sb.from(PROFILES_TABLE).select("id,username,role").eq("id", userId).single();
-      return data || null;
-    }
-
+    /* Profile Accounts (No Supabase Email Auth) */
     async function submitLoginForm(e) {
       e.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
@@ -761,19 +770,21 @@
       const errEl = document.getElementById("loginError");
       errEl.textContent = "";
 
-      const authEmail = toInternalAuthEmail(username);
-      const { data, error } = await sb.auth.signInWithPassword({ email: authEmail, password });
-      if (error || !data?.user) {
+      await loadProfiles();
+      const user = cloudProfiles.find((p) => norm(p.username) === norm(username));
+      if (!user || !user.password_hash || !user.password_salt) {
         errEl.textContent = "Invalid username or password.";
         return;
       }
 
-      currentProfile = await loadCurrentProfile(data.user.id);
-      if (!currentProfile) {
-        errEl.textContent = "Account profile not found.";
+      const candidateHash = await hashPassword(password, user.password_salt);
+      if (candidateHash !== user.password_hash) {
+        errEl.textContent = "Invalid username or password.";
         return;
       }
 
+      currentProfile = { id: user.id, username: user.username, role: user.role };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
       routeAfterLogin();
     }
 
@@ -792,24 +803,30 @@
       const errEl = document.getElementById("guestSignupError");
       errEl.textContent = "";
 
-      const authEmail = toInternalAuthEmail(username);
-      const { data, error } = await sb.auth.signUp({ email: authEmail, password });
-      if (error || !data?.user) {
-        errEl.textContent = error?.message || "Could not create account.";
+      await loadProfiles();
+      if (cloudProfiles.some((p) => norm(p.username) === norm(username))) {
+        errEl.textContent = "Username is already taken.";
         return;
       }
 
-      const { error: pErr } = await sb.from(PROFILES_TABLE).insert({
-        id: data.user.id,
+      const id = crypto.randomUUID ? crypto.randomUUID() : `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const salt = makeSalt();
+      const passwordHash = await hashPassword(password, salt);
+
+      const { error } = await sb.from(PROFILES_TABLE).insert({
+        id,
         username,
-        role: "guest"
+        role: "guest",
+        password_salt: salt,
+        password_hash: passwordHash
       });
-      if (pErr) {
-        errEl.textContent = pErr.message || "Could not save profile.";
+      if (error) {
+        errEl.textContent = error.message || "Could not create account.";
         return;
       }
 
-      currentProfile = { id: data.user.id, username, role: "guest" };
+      currentProfile = { id, username, role: "guest" };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
       closeModal("guestSignupModal");
       routeAfterLogin();
     }
@@ -831,20 +848,25 @@
       const errEl = document.getElementById("adminCreateError");
       errEl.textContent = "";
 
-      const authEmail = toInternalAuthEmail(username);
-      const { data, error } = await sbSignup.auth.signUp({ email: authEmail, password });
-      if (error || !data?.user) {
-        errEl.textContent = error?.message || "Could not create account.";
+      await loadProfiles();
+      if (cloudProfiles.some((p) => norm(p.username) === norm(username))) {
+        errEl.textContent = "Username is already taken.";
         return;
       }
 
-      const { error: pErr } = await sb.from(PROFILES_TABLE).insert({
-        id: data.user.id,
+      const id = crypto.randomUUID ? crypto.randomUUID() : `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const salt = makeSalt();
+      const passwordHash = await hashPassword(password, salt);
+
+      const { error } = await sb.from(PROFILES_TABLE).insert({
+        id,
         username,
-        role
+        role,
+        password_salt: salt,
+        password_hash: passwordHash
       });
-      if (pErr) {
-        errEl.textContent = pErr.message || "Could not save profile.";
+      if (error) {
+        errEl.textContent = error.message || "Could not create account.";
         return;
       }
 
@@ -871,12 +893,13 @@
 
     function continueAsGuest() {
       currentProfile = null;
+      localStorage.removeItem(SESSION_KEY);
       routeAfterLogin();
     }
 
-    async function signOutToLogin() {
-      await sb.auth.signOut();
+    function signOutToLogin() {
       currentProfile = null;
+      localStorage.removeItem(SESSION_KEY);
       guestMatchId = null;
       match = null;
       document.getElementById("loginPassword").value = "";
@@ -1750,11 +1773,13 @@
     (async () => {
       subscribeRealtime();
       await Promise.all([refreshMatchesFromCloud(), loadProfiles()]);
-      const { data } = await sb.auth.getSession();
-      if (data?.session?.user) {
-        currentProfile = await loadCurrentProfile(data.session.user.id);
-        if (currentProfile) routeAfterLogin();
-      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved?.id && cloudProfiles.some((p) => p.id === saved.id)) {
+          currentProfile = saved;
+          routeAfterLogin();
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
