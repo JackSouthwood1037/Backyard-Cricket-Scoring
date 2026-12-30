@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Backyard Cricket · Live Scores</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(1200px 600px at 80% -10%, rgba(34, 197, 94, 0.14), transparent 60%), #f3f6f4;
+      --surface: #ffffff;
+      --surface-2: #f7faf8;
+      --surface-3: #eef4f0;
+      --ink: #0f172a;
+      --muted: #526071;
+      --line: #dce4df;
+      --brand: #14532d;
+      --brand-2: #15803d;
+      --brand-soft: #dcfce7;
+      --live: #dc2626;
+      --upcoming: #1d4ed8;
+      --upcoming-soft: #dbeafe;
+      --extra: #92400e;
+      --extra-soft: #fef3c7;
+      --extra-line: #fcd34d;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(36px, env(safe-area-inset-bottom));
+    }
+
+    .shell { max-width: 1120px; margin: 0 auto; }
+
+    /* Header */
+    .nav {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin-bottom: 16px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 0.9rem;
+      background: linear-gradient(145deg, var(--brand), var(--brand-2));
+    }
+    .brand-title { font-weight: 800; font-size: 1rem; letter-spacing: -0.01em; color: var(--brand); }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 999px; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn.primary { background: linear-gradient(145deg, var(--brand), var(--brand-2)); color: #fff; border-color: transparent; }
+    .btn.danger { color: var(--live); border-color: #fecaca; background: #fff; }
+    .btn.square { border-radius: var(--radius-sm); padding: 12px 16px; font-size: 0.94rem; }
+    .btn.sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 9px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .eyebrow { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .error-text { color: var(--live); font-size: 0.82rem; font-weight: 600; margin-top: 6px; min-height: 18px; }
+
+    /* Login */
+    .login-card { max-width: 440px; margin: 44px auto 0; padding: 32px 26px; }
+    .login-head { text-align: center; margin-bottom: 24px; }
+    .login-head h2 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--brand);
+      margin-top: 8px;
+      margin-bottom: 6px;
+    }
+    .login-head p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .login-fields { display: grid; gap: 14px; }
+    .login-divider {
+      display: flex; align-items: center; gap: 10px; margin: 20px 0 16px;
+      color: var(--muted); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .login-guest-actions { display: grid; gap: 10px; }
+
+    /* Admin Hub Two-Column Layout */
+    .admin-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 900px) {
+      .admin-layout { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .hub-stack { display: grid; gap: 14px; }
+    .match-rows { display: grid; gap: 9px; }
+    .match-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 13px 15px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .match-row-title { font-weight: 800; font-size: 0.96rem; }
+    .match-row-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .row-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+
+    .account-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 11px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .account-meta { min-width: 140px; }
+    .account-name { font-weight: 700; font-size: 0.92rem; }
+    .account-role { font-size: 0.76rem; color: var(--muted); text-transform: capitalize; }
+    .account-controls { display: flex; gap: 6px; align-items: center; }
+    .account-controls select { width: auto; padding: 5px 8px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Scoreboard */
+    .scoreboard {
+      background: linear-gradient(160deg, #0d1d14 0%, #132c1e 60%, #0f172a 100%);
+      color: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-lg); margin-bottom: 14px;
+    }
+    .sb-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+    .badge-live { display: inline-flex; align-items: center; gap: 6px; background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.45); padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-upcoming { display: inline-flex; align-items: center; gap: 5px; background: var(--upcoming-soft); color: var(--upcoming); border: 1px solid #93c5fd; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-final { background: rgba(74, 222, 128, 0.18); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.35); padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .teams-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+    .team-col { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .team-col.batting { background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.55); }
+    .team-col.right { text-align: right; }
+    .team-label { font-size: 0.82rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-big { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .team-sub { font-size: 0.78rem; color: rgba(255, 255, 255, 0.72); font-variant-numeric: tabular-nums; }
+    .vs-pill { font-size: 0.72rem; font-weight: 800; color: rgba(255, 255, 255, 0.5); text-transform: uppercase; }
+    .sb-status { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); font-size: 0.86rem; font-weight: 700; text-align: center; }
+    .sb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.78rem; color: rgba(255, 255, 255, 0.78); }
+
+    /* Balls */
+    .balls-strip { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .ball {
+      min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px;
+      display: inline-grid; place-items: center; font-size: 0.73rem; font-weight: 800;
+      background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+    .ball.b0 { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+    .ball.br { background: var(--brand-soft); color: var(--brand); border-color: #86efac; }
+    .ball.b4, .ball.b6 { background: #15803d; color: #fff; border-color: #14532d; }
+    .ball.bx { background: var(--extra-soft); color: var(--extra); border-color: var(--extra-line); }
+    .ball.bw { background: var(--live); color: #fff; border-color: #991b1b; }
+    .scoreboard .ball { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .scoreboard .ball.b4, .scoreboard .ball.b6 { background: #22c55e; color: #052e16; border-color: transparent; }
+    .scoreboard .ball.bx { background: #f59e0b; color: #271300; border-color: transparent; }
+    .scoreboard .ball.bw { background: #ef4444; color: #fff; border-color: transparent; }
+
+    /* Feed & Player Stats */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 13px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .match-feed { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .match-feed { grid-template-columns: 1fr 1fr; } }
+    .feed-card { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px; cursor: pointer; box-shadow: var(--shadow); }
+    .feed-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .feed-team { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0; font-size: 0.96rem; font-weight: 700; }
+    .feed-team.lead { color: var(--brand); }
+    .feed-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .feed-bottom { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: 2px; }
+    .chart-wrap { width: 100%; overflow-x: auto; padding: 8px 0; }
+
+    /* Crease & Keypad */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; align-items: start; } }
+    .crease-list { display: grid; gap: 7px; }
+    .crease-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.9rem; }
+    .crease-item.on-strike { background: var(--brand-soft); border-color: #86efac; font-weight: 700; }
+    .crease-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+
+    .runs-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 9px; }
+    .extras-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 9px; }
+    .key { border: none; border-radius: 14px; min-height: 56px; font-size: 1.24rem; font-weight: 800; cursor: pointer; }
+    .key.run { background: var(--brand-soft); color: var(--brand); border: 1px solid #86efac; }
+    .key.bnd { background: linear-gradient(145deg, var(--brand), var(--brand-2)); color: #fff; }
+    .key.ext { min-height: 46px; font-size: 0.84rem; background: var(--extra-soft); color: var(--extra); border: 1px solid var(--extra-line); }
+    .wkt-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+    .wkt-row.six-out { grid-template-columns: 1.35fr 0.65fr; }
+    .key.wkt { min-height: 52px; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--live); color: #fff; }
+    .key.sixout { min-height: 52px; font-size: 0.9rem; background: #7f1d1d; color: #fff; }
+    .util-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .util-row button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: var(--surface-3); padding: 4px; border-radius: 14px; margin-bottom: 14px; }
+    .tab { border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.88rem; padding: 9px; border-radius: 10px; cursor: pointer; }
+    .tab.active { background: var(--surface); color: var(--brand); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+
+    /* Over List & Tables */
+    .history-scroll, .comm-scroll { max-height: 480px; overflow-y: auto; display: grid; gap: 8px; }
+    .over-card { padding: 10px 12px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: 8px; }
+    .over-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; }
+    .over-summary-tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .mini-tag { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+    .mini-tag.w { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .mini-tag.b { background: var(--brand-soft); color: var(--brand); border-color: #86efac; }
+    .mini-tag.x { background: var(--extra-soft); color: var(--extra); border-color: var(--extra-line); }
+
+    .comm-row { display: flex; gap: 10px; padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.84rem; }
+    .comm-ov { font-weight: 700; color: var(--muted); min-width: 40px; font-variant-numeric: tabular-nums; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 440px; font-size: 0.86rem; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.highlight-row { background: var(--brand-soft); }
+    .sub-out { display: block; font-size: 0.74rem; color: var(--muted); }
+
+    /* Setup */
+    .format-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (min-width: 560px) { .format-grid { grid-template-columns: repeat(4, 1fr); } }
+    .fmt-btn { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 700; cursor: pointer; }
+    .fmt-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .setup-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .setup-grid { grid-template-columns: 1fr 1fr; } }
+    .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .picker-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    label.lbl { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: #fff; color: var(--ink); }
+    textarea { min-height: 88px; resize: vertical; margin-bottom: 8px; }
+
+    /* Modals & Toast */
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 200; }
+    @media (min-width: 640px) { .backdrop { align-items: center; } }
+    .backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 400px; background: var(--surface); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto; }
+    .modal h3 { text-align: center; font-size: 1.1rem; font-weight: 700; }
+    .modal p { text-align: center; font-size: 0.84rem; color: var(--muted); margin: 4px 0 14px; }
+    .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .modal-key { padding: 13px 6px; border-radius: 12px; border: 1px solid var(--extra-line); background: var(--extra-soft); color: var(--extra); font-weight: 800; font-size: 1rem; cursor: pointer; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 400; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .banner { display: none; background: var(--extra-soft); border: 1px solid var(--extra-line); color: var(--extra); border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px; }
+    .banner.show { display: block; }
+    .banner p { font-weight: 700; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="nav">
+      <div class="brand" onclick="handleLogoClick()">
+        <div class="logo">BC</div>
+        <div class="brand-title">Backyard Cricket</div>
+      </div>
+      <div class="nav-right">
+        <button type="button" class="btn" id="hubBtn" onclick="openAdminHub()" style="display:none;">Hub</button>
+        <button type="button" class="btn" id="loginBtn" onclick="signOutToLogin()" style="display:none;">Exit</button>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <section id="loginScreen">
+      <div class="card login-card">
+        <div class="login-head">
+          <div class="eyebrow">Live Match Centre</div>
+          <h2>Sign In</h2>
+          <p>Enter your username and password to continue.</p>
+        </div>
+
+        <form class="login-fields" onsubmit="submitLoginForm(event)">
+          <div>
+            <label class="lbl" for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="Username" required />
+          </div>
+          <div>
+            <label class="lbl" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Password" required />
+          </div>
+          <div class="error-text" id="loginError"></div>
+          <button type="submit" class="btn primary square" style="width:100%;">Sign In</button>
+        </form>
+
+        <div class="login-divider">or</div>
+
+        <div class="login-guest-actions">
+          <button type="button" class="btn square" style="width:100%;" onclick="continueAsGuest()">Continue as Guest</button>
+          <button type="button" class="btn square" style="width:100%;background:var(--surface-2);" onclick="openGuestSignup()">Create Guest Account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN HUB -->
+    <section id="adminHubScreen" style="display:none;">
+      <div class="admin-layout">
+        <div class="hub-stack" id="adminMatchSections"></div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="section-head">
+            <div class="eyebrow">Accounts</div>
+            <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Create Account</button>
+          </div>
+          <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUEST / PLAYER APP -->
+    <section id="guestScreen" style="display:none;">
+      <div class="tabs" id="playerTabs" style="display:none;">
+        <button class="tab active" data-gtab="matches" onclick="switchGuestTab('matches')">Matches</button>
+        <button class="tab" data-gtab="stats" onclick="switchGuestTab('stats')">My Stats</button>
+      </div>
+
+      <div id="guestMatchesTab">
+        <div id="guestFeedView">
+          <div class="card">
+            <div class="section-head">
+              <div class="filter-row">
+                <button type="button" class="chip active" data-filter="all" onclick="setGuestFilter('all')">All</button>
+                <button type="button" class="chip" data-filter="live" onclick="setGuestFilter('live')">Live</button>
+                <button type="button" class="chip" data-filter="upcoming" onclick="setGuestFilter('upcoming')">Upcoming</button>
+                <button type="button" class="chip" data-filter="final" onclick="setGuestFilter('final')">Final</button>
+              </div>
+              <span class="muted" id="guestAccountLabel">Guest</span>
+            </div>
+            <div class="match-feed" id="guestFeedList"></div>
+          </div>
+        </div>
+
+        <div id="guestMatchView" style="display:none;">
+          <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+            <button type="button" class="btn" onclick="backToGuestFeed()">← Scores</button>
+          </div>
+          <div id="guestScoreboard"></div>
+          <div class="card" id="guestCreaseCard" style="display:none;">
+            <div class="crease-list" id="guestCreaseList"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-head">
+                <span class="eyebrow">Scorecard</span>
+                <select id="guestInnSelect" onchange="renderGuestMatch()" style="width:auto;padding:5px 9px;font-size:0.82rem;"></select>
+              </div>
+              <div id="guestScorecard"></div>
+            </div>
+            <div class="card">
+              <div class="eyebrow" style="margin-bottom:8px;">Ball-by-Ball</div>
+              <div class="comm-scroll" id="guestComm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="playerStatsTab" style="display:none;">
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:12px;">Career Overview</div>
+          <div class="stat-grid" id="playerCareerGrid"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">Runs by Match</div>
+          <div class="chart-wrap" id="playerRunsChart"></div>
+        </div>
+        <div class="card" id="playerTeammateCard" style="display:none;">
+          <div class="eyebrow" style="margin-bottom:10px;">Latest Match vs Teammates</div>
+          <div class="table-wrap" id="playerTeammateTable"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:10px;">Match History</div>
+          <div class="table-wrap" id="playerHistoryTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="setupScreen" style="display:none;">
+      <div class="card">
+        <div class="section-head">
+          <button type="button" class="btn" onclick="openAdminHub()">← Hub</button>
+          <span class="eyebrow">New Match</span>
+        </div>
+
+        <label class="lbl">Format</label>
+        <div class="format-grid">
+          <button type="button" class="fmt-btn active" data-fmt="T20" onclick="selectFormat('T20')">T20</button>
+          <button type="button" class="fmt-btn" data-fmt="ODI" onclick="selectFormat('ODI')">ODI</button>
+          <button type="button" class="fmt-btn" data-fmt="TEST" onclick="selectFormat('TEST')">Test</button>
+          <button type="button" class="fmt-btn" data-fmt="BACKYARD" onclick="selectFormat('BACKYARD')">Backyard</button>
+        </div>
+
+        <div class="setup-grid" id="backyardOpts" style="display:none;">
+          <div>
+            <label class="lbl" for="backyardRotations">Rotations (turns per batter, 0 = Open)</label>
+            <input type="number" id="backyardRotations" value="1" min="0" max="20" />
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="box">
+            <label class="lbl" id="lblA" for="playersA">Team A Players</label>
+            <div class="picker-row">
+              <select id="pickPlayerA"></select>
+              <button type="button" class="btn sm" onclick="addPickedPlayer('A')">Add</button>
+            </div>
+            <textarea id="playersA" placeholder="One player name per line"></textarea>
+            <div id="nameAWrap">
+              <label class="lbl" for="nameA">Team A Name</label>
+              <input type="text" id="nameA" value="Team A" maxlength="24" oninput="syncBattingFirst()" />
+            </div>
+          </div>
+          <div class="box">
+            <label class="lbl" id="lblB" for="playersB">Team B Players</label>
+            <div class="picker-row">
+              <select id="pickPlayerB"></select>
+              <button type="button" class="btn sm" onclick="addPickedPlayer('B')">Add</button>
+            </div>
+            <textarea id="playersB" placeholder="One player name per line"></textarea>
+            <div id="nameBWrap">
+              <label class="lbl" for="nameB">Team B Name</label>
+              <input type="text" id="nameB" value="Team B" maxlength="24" oninput="syncBattingFirst()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="battingFirstWrap" style="margin-bottom:14px;">
+          <label class="lbl" for="battingFirst">Batting First</label>
+          <select id="battingFirst">
+            <option value="0">Team A</option>
+            <option value="1">Team B</option>
+          </select>
+        </div>
+
+        <div class="setup-grid" style="margin-bottom:0;">
+          <button type="button" class="btn square" style="width:100%;" onclick="createMatch('upcoming')">Save as Upcoming</button>
+          <button type="button" class="btn primary square" style="width:100%;" onclick="createMatch('live')">Start Match Now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN MATCH -->
+    <section id="matchScreen" style="display:none;">
+      <div class="tabs">
+        <button class="tab active" data-tab="scorer" onclick="switchTab('scorer')">Scorer</button>
+        <button class="tab" data-tab="scorecard" onclick="switchTab('scorecard')">Scorecard</button>
+      </div>
+
+      <div id="tab-scorer">
+        <div id="adminScoreboard"></div>
+
+        <div class="banner" id="inningsBanner">
+          <p id="inningsBannerText"></p>
+          <button type="button" class="btn primary square" style="width:100%;" id="nextInnBtn" onclick="advanceInnings()"></button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card" id="creaseCard">
+              <div class="crease-list" id="creaseList"></div>
+              <div class="crease-actions">
+                <button type="button" class="btn square" style="padding:9px;font-size:0.84rem;" onclick="swapStrike()">Swap Strike (S)</button>
+                <button type="button" class="btn square" style="padding:9px;font-size:0.84rem;" onclick="openBowlerModal()">Change Bowler</button>
+              </div>
+            </div>
+
+            <div class="card" id="keypadCard">
+              <div class="runs-pad">
+                <button class="key run" onclick="recordBall(0, false, 'run')">•</button>
+                <button class="key run" onclick="recordBall(1, false, 'run')">1</button>
+                <button class="key run" onclick="recordBall(2, false, 'run')">2</button>
+                <button class="key run" onclick="recordBall(3, false, 'run')">3</button>
+                <button class="key bnd" onclick="recordBall(4, false, 'run')">4</button>
+                <button class="key bnd" onclick="recordBall(6, false, 'run')">6</button>
+              </div>
+              <div class="extras-pad">
+                <button class="key ext" onclick="openExtraModal('wide')">Wide</button>
+                <button class="key ext" onclick="openExtraModal('noball')">No Ball</button>
+                <button class="key ext" onclick="openExtraModal('bye')">Bye</button>
+                <button class="key ext" onclick="openExtraModal('legbye')">Leg Bye</button>
+              </div>
+              <div class="wkt-row" id="wktRow">
+                <button class="key wkt" onclick="openWicketModal()">Wicket</button>
+                <button class="key sixout" id="sixOutBtn" onclick="recordSixAndOut()" style="display:none;">6 &amp; Out</button>
+              </div>
+              <div class="util-row">
+                <button class="btn square" style="padding:10px;font-size:0.84rem;" id="undoBtn" onclick="undoLast()" disabled>Undo (U)</button>
+                <button class="btn square" style="padding:10px;font-size:0.84rem;background:var(--extra-soft);color:var(--extra);border-color:var(--extra-line);" id="declareBtn" onclick="declareInnings()" style="display:none;">Declare</button>
+                <button class="btn danger square" style="padding:10px;font-size:0.84rem;" onclick="openAdminHub()">Hub</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <span class="eyebrow">Overs</span>
+              <select id="historyInnSelect" onchange="renderHistory()" style="width:auto;padding:5px 9px;font-size:0.82rem;"></select>
+            </div>
+            <div class="history-scroll" id="historyList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-scorecard" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <span class="eyebrow">Scorecard</span>
+            <select id="scorecardInnSelect" onchange="renderScorecard()" style="width:auto;padding:5px 9px;font-size:0.82rem;"></select>
+          </div>
+          <div id="scorecardContent"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Guest Signup Modal (No Email) -->
+  <div class="backdrop" id="guestSignupModal" onclick="if(event.target===this) closeModal('guestSignupModal')">
+    <form class="modal" onsubmit="submitGuestSignup(event)">
+      <h3>Create Guest Account</h3>
+      <p>Sign up with a username and password</p>
+      <div style="margin-bottom:10px;">
+        <label class="lbl" for="guestNewUser">Username</label>
+        <input type="text" id="guestNewUser" autocomplete="username" required />
+      </div>
+      <div>
+        <label class="lbl" for="guestNewPass">Password</label>
+        <input type="password" id="guestNewPass" autocomplete="new-password" minlength="6" required />
+      </div>
+      <div class="error-text" id="guestSignupError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn square" onclick="closeModal('guestSignupModal')">Cancel</button>
+        <button type="submit" class="btn primary square">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Admin Create Account Modal (No Email) -->
+  <div class="backdrop" id="adminCreateAccountModal" onclick="if(event.target===this) closeModal('adminCreateAccountModal')">
+    <form class="modal" onsubmit="submitAdminCreateAccount(event)">
+      <h3>Create Account</h3>
+      <p>Add a new Guest, Player, or Admin account</p>
+      <div style="margin-bottom:10px;">
+        <label class="lbl" for="adminNewUser">Username</label>
+        <input type="text" id="adminNewUser" required />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="lbl" for="adminNewPass">Password</label>
+        <input type="password" id="adminNewPass" minlength="6" required />
+      </div>
+      <div>
+        <label class="lbl" for="adminNewRole">Role</label>
+        <select id="adminNewRole">
+          <option value="guest">Guest</option>
+          <option value="player">Player</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="error-text" id="adminCreateError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn square" onclick="closeModal('adminCreateAccountModal')">Cancel</button>
+        <button type="submit" class="btn primary square">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Extra Modal -->
+  <div class="backdrop" id="extraModal" onclick="if(event.target===this) closeModal('extraModal')">
+    <div class="modal">
+      <h3 id="extraTitle">Wide</h3>
+      <p id="extraSub"></p>
+      <div class="modal-grid" id="extraGrid"></div>
+      <button class="btn square" style="width:100%;" onclick="closeModal('extraModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Wicket Modal -->
+  <div class="backdrop" id="wicketModal" onclick="if(event.target===this) closeModal('wicketModal')">
+    <div class="modal">
+      <h3>Wicket</h3>
+      <p>Select dismissal details</p>
+      <div style="margin-bottom:10px;"><label class="lbl">Delivery</label><select id="wktDelType"><option value="legal">Legal</option><option value="noball">No Ball</option><option value="wide">Wide</option></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Batter</label><select id="wktBatter"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Type</label><select id="wktType" onchange="toggleFielder()"><option>Bowled</option><option>Caught</option><option>Run Out</option><option>LBW</option><option>Stumped</option><option>Hit Wicket</option><option>Six and Out</option><option>Retired</option></select></div>
+      <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl">Fielder</label><select id="wktFielder"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Next Batter</label><select id="wktNext"></select></div>
+      <div class="modal-actions">
+        <button class="btn square" onclick="closeModal('wicketModal')">Cancel</button>
+        <button class="btn primary square" style="background:var(--live);" onclick="confirmWicket()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bowler Modal -->
+  <div class="backdrop" id="bowlerModal" onclick="if(event.target===this) closeModal('bowlerModal')">
+    <div class="modal">
+      <h3>Bowler</h3>
+      <p>Choose bowler for this over</p>
+      <select id="bowlerSelect"></select>
+      <div class="modal-actions">
+        <button class="btn square" onclick="closeModal('bowlerModal')">Cancel</button>
+        <button class="btn primary square" onclick="confirmBowler()">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://gtblirgeaqftsnucxmxt.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_GA7iZ8hXmJTYlz_izqsiDA_nJAngfh_";
+    const MATCHES_TABLE = "cricket_matches";
+    const PROFILES_TABLE = "profiles";
+    const AUTH_EMAIL_DOMAIN = "bc-users.invalid";
+
+    const FORMAT_RULES = {
+      T20: { label: "T20", maxOvers: 20, singleInnings: false, isTest: false, sixAndOut: false },
+      ODI: { label: "ODI", maxOvers: 50, singleInnings: false, isTest: false, sixAndOut: false },
+      TEST: { label: "Test", maxOvers: null, singleInnings: false, isTest: true, sixAndOut: false },
+      BACKYARD: { label: "Backyard", maxOvers: null, rotations: 1, singleInnings: true, isTest: false, sixAndOut: true }
+    };
+
+    const EXTRA_CFG = {
+      wide: { title: "Wide", suffix: "w", legal: false, sub: "1w = stay · 2w = swap ends", opts: [1, 2, 3, 4, 5, 6] },
+      noball: { title: "No Ball", suffix: "nb", legal: false, sub: "1nb = stay · 2nb = swap ends", opts: [1, 2, 3, 4, 5, 6, 7] },
+      bye: { title: "Bye", suffix: "b", legal: true, sub: "Legal ball · odd swaps ends", opts: [1, 2, 3, 4, 5, 6] },
+      legbye: { title: "Leg Bye", suffix: "lb", legal: true, sub: "Legal ball · odd swaps ends", opts: [1, 2, 3, 4, 5, 6] }
+    };
+
+    let selectedFormat = "T20";
+    let guestFilter = "all";
+    let guestMatchId = null;
+    let match = null;
+    let cloudMatches = [];
+    let cloudProfiles = [];
+    let currentProfile = null;
+    let undoStack = [];
+    let syncTimer = null;
+    let toastTimer = null;
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sbSignup = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtOv = (b) => `${Math.floor(b / 6)}.${b % 6}`;
+    const norm = (v) => String(v ?? "").trim().toLowerCase();
+    const toInternalAuthEmail = (username) => {
+      const slug = norm(username).replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "") || "user";
+      return `${slug}@${AUTH_EMAIL_DOMAIN}`;
+    };
+
+    function isAdmin() { return currentProfile?.role === "admin"; }
+    function isPlayer() { return currentProfile?.role === "player"; }
+
+    function matchStatus(m) {
+      if (m.matchComplete || m.status === "completed") return "completed";
+      if (m.status === "upcoming") return "upcoming";
+      return "live";
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    /* Cloud Sync */
+    async function loadProfiles() {
+      const { data, error } = await sb.from(PROFILES_TABLE).select("id,username,role,created_at").order("username", { ascending: true });
+      if (!error && Array.isArray(data)) cloudProfiles = data;
+      populatePlayerPickers();
+      if (document.getElementById("adminHubScreen").style.display !== "none") renderAdminAccounts();
+    }
+
+    async function refreshMatchesFromCloud() {
+      const { data, error } = await sb.from(MATCHES_TABLE).select("id,status,payload,updated_at").order("updated_at", { ascending: false }).limit(80);
+      if (!error && Array.isArray(data)) {
+        cloudMatches = data.map((r) => ({
+          ...(r.payload || {}),
+          id: r.id,
+          status: r.status || (r.payload?.matchComplete ? "completed" : "live"),
+          matchComplete: r.status === "completed" ? true : Boolean(r.payload?.matchComplete),
+          updatedAt: new Date(r.updated_at || Date.now()).getTime()
+        })).filter((m) => Array.isArray(m.innings) && m.innings.length);
+      }
+      refreshScreens();
+    }
+
+    function allMatches() {
+      const map = new Map();
+      cloudMatches.forEach((m) => map.set(m.id, m));
+      if (match?.innings?.length) map.set(match.id, JSON.parse(JSON.stringify(match)));
+      return [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    async function pushMatch(m) {
+      if (!isAdmin() || !m?.innings?.length) return;
+      m.updatedAt = Date.now();
+      m.status = m.matchComplete ? "completed" : (m.status === "upcoming" ? "upcoming" : "live");
+      await sb.from(MATCHES_TABLE).upsert({
+        id: m.id,
+        status: m.status,
+        payload: m,
+        updated_at: new Date(m.updatedAt).toISOString()
+      }, { onConflict: "id" });
+      await refreshMatchesFromCloud();
+    }
+
+    async function removeMatch(id) {
+      if (!isAdmin()) return;
+      if (match?.id === id) match = null;
+      await sb.from(MATCHES_TABLE).delete().eq("id", id);
+      cloudMatches = cloudMatches.filter((x) => x.id !== id);
+      refreshScreens();
+      toast("Match deleted");
+    }
+
+    function scheduleCloudRefresh() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { refreshMatchesFromCloud(); loadProfiles(); }, 150);
+    }
+
+    function subscribeRealtime() {
+      sb.channel("bc-scores-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: MATCHES_TABLE }, scheduleCloudRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: PROFILES_TABLE }, scheduleCloudRefresh)
+        .subscribe();
+      setInterval(() => { if (!document.hidden) refreshMatchesFromCloud(); }, 15000);
+    }
+
+    /* Auth */
+    async function loadCurrentProfile(userId) {
+      const { data } = await sb.from(PROFILES_TABLE).select("id,username,role").eq("id", userId).single();
+      return data || null;
+    }
+
+    async function submitLoginForm(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
+
+      const authEmail = toInternalAuthEmail(username);
+      const { data, error } = await sb.auth.signInWithPassword({ email: authEmail, password });
+      if (error || !data?.user) {
+        errEl.textContent = "Invalid username or password.";
+        return;
+      }
+
+      currentProfile = await loadCurrentProfile(data.user.id);
+      if (!currentProfile) {
+        errEl.textContent = "Account profile not found.";
+        return;
+      }
+
+      routeAfterLogin();
+    }
+
+    function openGuestSignup() {
+      document.getElementById("guestNewUser").value = "";
+      document.getElementById("guestNewPass").value = "";
+      document.getElementById("guestSignupError").textContent = "";
+      openModal("guestSignupModal");
+      setTimeout(() => document.getElementById("guestNewUser").focus(), 40);
+    }
+
+    async function submitGuestSignup(e) {
+      e.preventDefault();
+      const username = document.getElementById("guestNewUser").value.trim();
+      const password = document.getElementById("guestNewPass").value;
+      const errEl = document.getElementById("guestSignupError");
+      errEl.textContent = "";
+
+      const authEmail = toInternalAuthEmail(username);
+      const { data, error } = await sb.auth.signUp({ email: authEmail, password });
+      if (error || !data?.user) {
+        errEl.textContent = error?.message || "Could not create account.";
+        return;
+      }
+
+      const { error: pErr } = await sb.from(PROFILES_TABLE).insert({
+        id: data.user.id,
+        username,
+        role: "guest"
+      });
+      if (pErr) {
+        errEl.textContent = pErr.message || "Could not save profile.";
+        return;
+      }
+
+      currentProfile = { id: data.user.id, username, role: "guest" };
+      closeModal("guestSignupModal");
+      routeAfterLogin();
+    }
+
+    function openAdminCreateAccount() {
+      document.getElementById("adminNewUser").value = "";
+      document.getElementById("adminNewPass").value = "";
+      document.getElementById("adminNewRole").value = "player";
+      document.getElementById("adminCreateError").textContent = "";
+      openModal("adminCreateAccountModal");
+    }
+
+    async function submitAdminCreateAccount(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const username = document.getElementById("adminNewUser").value.trim();
+      const password = document.getElementById("adminNewPass").value;
+      const role = document.getElementById("adminNewRole").value;
+      const errEl = document.getElementById("adminCreateError");
+      errEl.textContent = "";
+
+      const authEmail = toInternalAuthEmail(username);
+      const { data, error } = await sbSignup.auth.signUp({ email: authEmail, password });
+      if (error || !data?.user) {
+        errEl.textContent = error?.message || "Could not create account.";
+        return;
+      }
+
+      const { error: pErr } = await sb.from(PROFILES_TABLE).insert({
+        id: data.user.id,
+        username,
+        role
+      });
+      if (pErr) {
+        errEl.textContent = pErr.message || "Could not save profile.";
+        return;
+      }
+
+      closeModal("adminCreateAccountModal");
+      toast(`Created ${username}`);
+      loadProfiles();
+    }
+
+    async function changeUserRole(id, newRole) {
+      if (!isAdmin()) return;
+      const { error } = await sb.from(PROFILES_TABLE).update({ role: newRole }).eq("id", id);
+      if (error) { toast("Could not update role"); return; }
+      toast("Role updated");
+      loadProfiles();
+    }
+
+    async function deleteUserAccount(id, username) {
+      if (!isAdmin() || id === currentProfile?.id) return;
+      const { error } = await sb.from(PROFILES_TABLE).delete().eq("id", id);
+      if (error) { toast("Could not remove account"); return; }
+      toast(`Removed ${username}`);
+      loadProfiles();
+    }
+
+    function continueAsGuest() {
+      currentProfile = null;
+      routeAfterLogin();
+    }
+
+    async function signOutToLogin() {
+      await sb.auth.signOut();
+      currentProfile = null;
+      guestMatchId = null;
+      match = null;
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginError").textContent = "";
+      showScreen("loginScreen");
+    }
+
+    function handleLogoClick() {
+      if (isAdmin()) openAdminHub();
+      else if (document.getElementById("guestScreen").style.display !== "none") backToGuestFeed();
+    }
+
+    function routeAfterLogin() {
+      if (isAdmin()) {
+        openAdminHub();
+        refreshMatchesFromCloud();
+        loadProfiles();
+      } else {
+        openGuestApp();
+      }
+    }
+
+    function showScreen(id, { hub = false, exit = false } = {}) {
+      ["loginScreen", "adminHubScreen", "guestScreen", "setupScreen", "matchScreen"].forEach((s) => {
+        document.getElementById(s).style.display = s === id ? "block" : "none";
+      });
+      document.getElementById("hubBtn").style.display = hub ? "inline-block" : "none";
+      document.getElementById("loginBtn").style.display = exit ? "inline-block" : "none";
+    }
+
+    function openAdminHub() {
+      if (!isAdmin()) return;
+      showScreen("adminHubScreen", { exit: true });
+      renderAdminHub();
+      renderAdminAccounts();
+    }
+
+    function openNewMatchSetup() {
+      if (!isAdmin()) return;
+      populatePlayerPickers();
+      showScreen("setupScreen", { hub: true, exit: true });
+    }
+
+    function openGuestApp() {
+      guestMatchId = null;
+      const playerMode = isPlayer();
+      document.getElementById("playerTabs").style.display = playerMode ? "grid" : "none";
+      document.getElementById("guestAccountLabel").textContent = currentProfile ? currentProfile.username : "Guest";
+      showScreen("guestScreen", { exit: true });
+      switchGuestTab("matches");
+      document.getElementById("guestFeedView").style.display = "block";
+      document.getElementById("guestMatchView").style.display = "none";
+      renderGuestFeed();
+      refreshMatchesFromCloud();
+    }
+
+    function switchGuestTab(tab) {
+      document.querySelectorAll("[data-gtab]").forEach((b) => b.classList.toggle("active", b.dataset.gtab === tab));
+      document.getElementById("guestMatchesTab").style.display = tab === "matches" ? "block" : "none";
+      document.getElementById("playerStatsTab").style.display = tab === "stats" ? "block" : "none";
+      if (tab === "stats") renderPlayerStats();
+    }
+
+    function setGuestFilter(f) {
+      guestFilter = f;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === f));
+      renderGuestFeed();
+    }
+
+    function backToGuestFeed() {
+      guestMatchId = null;
+      document.getElementById("guestMatchView").style.display = "none";
+      document.getElementById("guestFeedView").style.display = "block";
+      renderGuestFeed();
+    }
+
+    function refreshScreens() {
+      if (document.getElementById("adminHubScreen").style.display !== "none") renderAdminHub();
+      if (document.getElementById("guestScreen").style.display !== "none") {
+        if (guestMatchId) renderGuestMatch();
+        else renderGuestFeed();
+        if (isPlayer() && document.getElementById("playerStatsTab").style.display !== "none") renderPlayerStats();
+      }
+    }
+
+    /* Admin Hub Rendering */
+    function renderAdminHub() {
+      const list = allMatches();
+      const live = list.filter((m) => matchStatus(m) === "live");
+      const upcoming = list.filter((m) => matchStatus(m) === "upcoming");
+      const completed = list.filter((m) => matchStatus(m) === "completed");
+
+      const row = (m, st) => {
+        const s0 = latestTeamScore(m, 0), s1 = latestTeamScore(m, 1);
+        const cur = m.innings[m.currentIndex] || m.innings[0];
+        const scoreLine = st === "upcoming"
+          ? `${m.format} · Scheduled`
+          : (m.rules?.singleInnings
+            ? `${cur.wickets}/${cur.runs} (${fmtOv(cur.legalBalls)} ov)`
+            : `${m.teams[0]} ${s0 ? `${s0.wickets}/${s0.runs}` : "—"} · ${m.teams[1]} ${s1 ? `${s1.wickets}/${s1.runs}` : "—"}`);
+        const actionBtn = st === "upcoming"
+          ? `<button class="btn sm primary" onclick="startUpcomingMatch('${esc(m.id)}')">Start</button>`
+          : `<button class="btn sm" onclick="openAdminMatch('${esc(m.id)}')">${st === "live" ? "Score" : "View"}</button>`;
+        return `
+          <div class="match-row">
+            <div>
+              <div class="match-row-title">${esc(m.rules?.singleInnings ? `${m.venue || "Backyard"} (${m.format})` : `${m.teams[0]} vs ${m.teams[1]}`)}</div>
+              <div class="match-row-sub">${esc(st === "completed" ? (m.resultText || scoreLine) : scoreLine)}</div>
+            </div>
+            <div class="row-actions">
+              ${actionBtn}
+              <button class="btn sm danger" onclick="removeMatch('${esc(m.id)}')">Delete</button>
+            </div>
+          </div>`;
+      };
+
+      const liveCard = `
+        <div class="card" style="margin-bottom:0;">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div class="eyebrow">Live Matches</div>
+            <button type="button" class="btn sm primary" onclick="openNewMatchSetup()">+ New Match</button>
+          </div>
+          <div class="match-rows">${live.length ? live.map((m) => row(m, "live")).join("") : `<div class="muted">No live matches.</div>`}</div>
+        </div>`;
+
+      const upcomingCard = `
+        <div class="card" style="margin-bottom:0;">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div class="eyebrow">Upcoming Matches</div>
+          </div>
+          <div class="match-rows">${upcoming.length ? upcoming.map((m) => row(m, "upcoming")).join("") : `<div class="muted">No upcoming matches.</div>`}</div>
+        </div>`;
+
+      const completedCard = `
+        <div class="card" style="margin-bottom:0;">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div class="eyebrow">Completed Matches</div>
+          </div>
+          <div class="match-rows">${completed.length ? completed.map((m) => row(m, "completed")).join("") : `<div class="muted">No completed matches.</div>`}</div>
+        </div>`;
+
+      const order = (!live.length && upcoming.length)
+        ? [upcomingCard, liveCard, completedCard]
+        : [liveCard, upcomingCard, completedCard];
+
+      document.getElementById("adminMatchSections").innerHTML = order.join("");
+    }
+
+    function renderAdminAccounts() {
+      const el = document.getElementById("adminAccountsList");
+      if (!cloudProfiles.length) {
+        el.innerHTML = `<div class="muted">No accounts found.</div>`;
+        return;
+      }
+      el.innerHTML = cloudProfiles.map((p) => {
+        const isSelf = p.id === currentProfile?.id;
+        return `
+          <div class="account-row">
+            <div class="account-meta">
+              <div class="account-name">${esc(p.username)}${isSelf ? " (You)" : ""}</div>
+              <div class="account-role">${esc(p.role)}</div>
+            </div>
+            <div class="account-controls">
+              <select onchange="changeUserRole('${esc(p.id)}', this.value)" ${isSelf ? "disabled" : ""}>
+                <option value="guest" ${p.role === "guest" ? "selected" : ""}>Guest</option>
+                <option value="player" ${p.role === "player" ? "selected" : ""}>Player</option>
+                <option value="admin" ${p.role === "admin" ? "selected" : ""}>Admin</option>
+              </select>
+              ${isSelf ? "" : `<button type="button" class="btn sm danger" onclick="deleteUserAccount('${esc(p.id)}','${esc(p.username)}')">Remove</button>`}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function startUpcomingMatch(id) {
+      const found = allMatches().find((m) => m.id === id);
+      if (!found) return;
+      match = JSON.parse(JSON.stringify(found));
+      match.status = "live";
+      pushMatch(match);
+      openAdminMatch(match.id);
+    }
+
+    /* Player Stats & Charts */
+    function renderPlayerStats() {
+      if (!currentProfile) return;
+      const me = norm(currentProfile.username);
+      const matches = allMatches().filter((m) => matchStatus(m) !== "upcoming");
+
+      let totalRuns = 0, totalBalls = 0, totalOuts = 0;
+      let totalWkts = 0, totalBowlRuns = 0, totalBowlBalls = 0, games = 0;
+      const gameLog = [];
+      let latestTeamGame = null;
+
+      matches.forEach((m) => {
+        let played = false, mRuns = 0, mBalls = 0, mWkts = 0, mTeamIdx = null, mInn = null;
+        m.innings.forEach((inn) => {
+          const myBat = inn.battingStats.filter((b) => norm(b.name) === me || norm(b.name).startsWith(me + " ("));
+          myBat.forEach((b) => {
+            if (b.hasBatted) {
+              played = true; mTeamIdx = inn.teamIndex; mInn = inn;
+              totalRuns += b.runs; totalBalls += b.balls; mRuns += b.runs; mBalls += b.balls;
+              if (b.out) totalOuts += 1;
+            }
+          });
+          const myBowl = inn.bowlingStats.filter((b) => norm(b.name) === me);
+          myBowl.forEach((b) => {
+            if (b.legalBalls || b.runs || b.wickets) {
+              played = true;
+              totalWkts += b.wickets; totalBowlRuns += b.runs; totalBowlBalls += b.legalBalls; mWkts += b.wickets;
+            }
+          });
+        });
+
+        if (played) {
+          games += 1;
+          gameLog.push({
+            label: m.rules?.singleInnings ? m.format : `${m.teams[0]} vs ${m.teams[1]}`,
+            runs: mRuns,
+            balls: mBalls,
+            wkts: mWkts,
+            result: m.resultText || "Live"
+          });
+          if (!latestTeamGame && mInn && !m.rules?.singleInnings && mTeamIdx !== null) {
+            latestTeamGame = { match: m, inn: mInn };
+          }
+        }
+      });
+
+      const avg = totalOuts > 0 ? (totalRuns / totalOuts).toFixed(1) : totalRuns.toFixed(1);
+      const sr = totalBalls > 0 ? ((totalRuns / totalBalls) * 100).toFixed(0) : "0";
+      const econ = totalBowlBalls > 0 ? ((totalBowlRuns / totalBowlBalls) * 6).toFixed(2) : "0.00";
+
+      document.getElementById("playerCareerGrid").innerHTML = `
+        <div class="stat-box"><div class="stat-val">${games}</div><div class="stat-lbl">Matches</div></div>
+        <div class="stat-box"><div class="stat-val">${totalRuns}</div><div class="stat-lbl">Runs (Avg ${avg})</div></div>
+        <div class="stat-box"><div class="stat-val">${sr}</div><div class="stat-lbl">Strike Rate</div></div>
+        <div class="stat-box"><div class="stat-val">${totalWkts}</div><div class="stat-lbl">Wickets (Econ ${econ})</div></div>`;
+
+      const chartEl = document.getElementById("playerRunsChart");
+      const recent = gameLog.slice(0, 10).reverse();
+      if (!recent.length) {
+        chartEl.innerHTML = `<div class="muted">No match stats yet.</div>`;
+      } else {
+        const maxR = Math.max(10, ...recent.map((g) => g.runs));
+        const bw = 44, gap = 16, h = 150, padB = 34, w = recent.length * (bw + gap) + 20;
+        const bars = recent.map((g, i) => {
+          const bh = Math.round((g.runs / maxR) * (h - padB - 20));
+          const x = 14 + i * (bw + gap);
+          const y = h - padB - bh;
+          return `
+            <rect x="${x}" y="${y}" width="${bw}" height="${Math.max(3, bh)}" rx="6" fill="#15803d"></rect>
+            <text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${g.runs}</text>
+            <text x="${x + bw / 2}" y="${h - 14}" text-anchor="middle" font-size="10" fill="#526071">M${i + 1}</text>`;
+        }).join("");
+        chartEl.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${bars}</svg>`;
+      }
+
+      const teamCard = document.getElementById("playerTeammateCard");
+      if (latestTeamGame) {
+        teamCard.style.display = "block";
+        const rows = latestTeamGame.inn.battingStats.filter((b) => b.hasBatted).map((b) => {
+          const isMe = norm(b.name) === me || norm(b.name).startsWith(me + " (");
+          const bsr = b.balls ? ((b.runs / b.balls) * 100).toFixed(0) : "0";
+          return `<tr class="${isMe ? "highlight-row" : ""}"><td><strong>${esc(b.name)}</strong>${isMe ? " (You)" : ""}</td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${bsr}</td><td class="num">${b.fours}/${b.sixes}</td></tr>`;
+        }).join("");
+        document.getElementById("playerTeammateTable").innerHTML = `<table><thead><tr><th>Player</th><th class="num">R</th><th class="num">B</th><th class="num">SR</th><th class="num">4s/6s</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else {
+        teamCard.style.display = "none";
+      }
+
+      const hRows = gameLog.map((g) => `<tr><td><strong>${esc(g.label)}</strong></td><td class="num">${g.runs} (${g.balls})</td><td class="num">${g.wkts}</td><td>${esc(g.result)}</td></tr>`).join("");
+      document.getElementById("playerHistoryTable").innerHTML = `<table><thead><tr><th>Match</th><th class="num">Bat</th><th class="num">Wkts</th><th>Status</th></tr></thead><tbody>${hRows || `<tr><td colspan="4">No matches played yet.</td></tr>`}</tbody></table>`;
+    }
+
+    /* Setup & Player Pickers */
+    function populatePlayerPickers() {
+      const players = cloudProfiles.filter((p) => p.role === "player" || p.role === "admin");
+      const opts = `<option value="">Add registered player...</option>` + players.map((p) => `<option value="${esc(p.username)}">${esc(p.username)} (${esc(p.role)})</option>`).join("");
+      ["pickPlayerA", "pickPlayerB"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = opts;
+      });
+    }
+
+    function addPickedPlayer(side) {
+      const sel = document.getElementById(side === "A" ? "pickPlayerA" : "pickPlayerB");
+      const name = sel.value.trim();
+      if (!name) return;
+      const ta = document.getElementById(side === "A" ? "playersA" : "playersB");
+      const lines = ta.value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      if (!lines.some((l) => norm(l) === norm(name))) lines.push(name);
+      ta.value = lines.join("\n");
+      sel.value = "";
+    }
+
+    function selectFormat(fmt) {
+      selectedFormat = fmt;
+      document.querySelectorAll(".fmt-btn").forEach((b) => b.classList.toggle("active", b.dataset.fmt === fmt));
+      const isBy = fmt === "BACKYARD";
+      document.getElementById("backyardOpts").style.display = isBy ? "grid" : "none";
+      document.getElementById("lblA").textContent = isBy ? "Batting Lineup" : "Team A Players";
+      document.getElementById("lblB").textContent = isBy ? "Fielding Lineup" : "Team B Players";
+      document.getElementById("nameAWrap").style.display = isBy ? "none" : "block";
+      document.getElementById("nameBWrap").style.display = isBy ? "none" : "block";
+      document.getElementById("battingFirstWrap").style.display = isBy ? "none" : "block";
+    }
+
+    function syncBattingFirst() {
+      const s = document.getElementById("battingFirst");
+      s.options[0].text = document.getElementById("nameA").value.trim() || "Team A";
+      s.options[1].text = document.getElementById("nameB").value.trim() || "Team B";
+    }
+
+    const parseList = (raw, fb) => {
+      const arr = raw.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 11);
+      return arr.length >= 2 ? arr : [arr[0] || `${fb} 1`, `${fb} 2`];
+    };
+
+    function createBatter(name, id) { return { id: id || name, name, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: true }; }
+    function ensureBowler(inn, name) {
+      let b = inn.bowlingStats.find((x) => x.name === name);
+      if (!b) { b = { id: `b_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0, overRuns: 0 }; inn.bowlingStats.push(b); }
+      return b;
+    }
+
+    function buildBattingSlots(batP, bowlP) {
+      const n = Math.max(batP.length, bowlP.length, 2), counts = {}, slots = [];
+      for (let i = 0; i < n; i++) {
+        const base = batP[i % batP.length];
+        counts[base] = (counts[base] || 0) + 1;
+        slots.push({ id: `p_${i}_${base}`, name: counts[base] > 1 ? `${base} (${counts[base]})` : base, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: false });
+      }
+      return slots;
+    }
+
+    function createInnings(teamIdx, bowlIdx, innNum, target = null, rules = match.rules) {
+      const useRotation = Boolean(rules.singleInnings);
+      const battingStats = useRotation
+        ? [createBatter(match.players[teamIdx][0], "c0"), createBatter(match.players[teamIdx][1] || match.players[teamIdx][0], "c1")]
+        : buildBattingSlots(match.players[teamIdx], match.players[bowlIdx]);
+      if (!useRotation) { battingStats[0].hasBatted = true; if (battingStats[1]) battingStats[1].hasBatted = true; }
+      const bowlingStats = match.players[bowlIdx].map((name, i) => ({ id: `b_${i}_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0, overRuns: 0 }));
+      return {
+        teamIndex: teamIdx, bowlingTeamIndex: bowlIdx, inningsNumber: innNum, useRotation,
+        runs: 0, wickets: 0, legalBalls: 0, partnershipRuns: 0, partnershipBalls: 0,
+        extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
+        strikerIdx: 0, nonStrikerIdx: battingStats.length > 1 ? 1 : 0, bowlerIdx: 0, keeperIdx: match.players[bowlIdx].length > 1 ? 1 : 0,
+        fieldQueue: [...match.players[bowlIdx]], outOrderQueue: [], battingStats, bowlingStats, fow: [], ballLog: [],
+        target, ended: false, endReason: null
+      };
+    }
+
+    function createMatch(initialStatus = "live") {
+      if (!isAdmin()) return;
+      const isBy = selectedFormat === "BACKYARD";
+      const nameA = isBy ? "Batting Lineup" : (document.getElementById("nameA").value.trim() || "Team A");
+      const nameB = isBy ? "Fielding Lineup" : (document.getElementById("nameB").value.trim() || "Team B");
+      const rules = { ...FORMAT_RULES[selectedFormat] };
+      if (isBy) {
+        const rot = Number(document.getElementById("backyardRotations").value);
+        rules.rotations = Number.isFinite(rot) && rot > 0 ? Math.floor(rot) : null;
+      }
+      const pA = parseList(document.getElementById("playersA").value, nameA);
+      const pB = parseList(document.getElementById("playersB").value, nameB);
+      const first = isBy ? 0 : Number(document.getElementById("battingFirst").value);
+
+      match = {
+        id: "m_" + Date.now(), status: initialStatus, venue: isBy ? "Backyard" : "Match", format: selectedFormat, rules,
+        teams: [nameA, nameB], players: [pA, pB],
+        innings: [], currentIndex: 0, matchComplete: false, resultText: "", updatedAt: Date.now()
+      };
+      match.innings.push(createInnings(first, first === 0 ? 1 : 0, 1, null, rules));
+      undoStack = [];
+      pushMatch(match);
+
+      if (initialStatus === "upcoming") {
+        openAdminHub();
+        toast("Saved to Upcoming");
+      } else {
+        showScreen("matchScreen", { hub: true, exit: true });
+        switchTab("scorer");
+        updateUI(false);
+      }
+    }
+
+    /* Scoreboard & Guest Views */
+    function latestTeamScore(m, teamIdx) {
+      const list = m.innings.filter((i) => i.teamIndex === teamIdx);
+      return list[list.length - 1] || null;
+    }
+
+    function ballBadge(b) {
+      const isW = b.isWicket;
+      const isEx = !isW && b.type !== "run";
+      const isBnd = !isW && b.type === "run" && (b.totalRuns === 4 || b.totalRuns === 6);
+      const isDot = !isW && b.type === "run" && b.totalRuns === 0;
+      const cls = isW ? "bw" : isEx ? "bx" : isBnd ? "b4" : isDot ? "b0" : "br";
+      const lbl = isW ? (b.label || "W") : (isDot ? "•" : (b.label || b.totalRuns));
+      return `<span class="ball ${cls}">${esc(lbl)}</span>`;
+    }
+
+    function buildScoreboardHtml(m, inn) {
+      const st = matchStatus(m);
+      const isBackyard = Boolean(m.rules?.singleInnings);
+      const badge = st === "completed"
+        ? `<span class="badge-final">Final</span>`
+        : st === "upcoming"
+          ? `<span class="badge-upcoming">Upcoming</span>`
+          : `<span class="badge-live"><span class="pulse"></span>Live</span>`;
+
+      let teamsHtml = "";
+      if (isBackyard) {
+        const totalPlayers = new Set([...(m.players?.[0] || []), ...(m.players?.[1] || [])]).size || 1;
+        const limit = m.rules.rotations ? ` / ${m.rules.rotations * totalPlayers} outs` : "";
+        teamsHtml = `
+          <div class="teams-row">
+            <div class="team-col batting">
+              <div class="team-label">Runs</div>
+              <div class="team-big">${inn.runs}</div>
+              <div class="team-sub">${fmtOv(inn.legalBalls)} ov</div>
+            </div>
+            <div class="vs-pill">·</div>
+            <div class="team-col right">
+              <div class="team-label">Wickets</div>
+              <div class="team-big">${inn.wickets}</div>
+              <div class="team-sub">${inn.wickets}${limit}</div>
+            </div>
+          </div>`;
+      } else {
+        const s0 = latestTeamScore(m, 0), s1 = latestTeamScore(m, 1);
+        teamsHtml = `
+          <div class="teams-row">
+            <div class="team-col ${st === "live" && inn.teamIndex === 0 ? "batting" : ""}">
+              <div class="team-label">${esc(m.teams[0])}</div>
+              <div class="team-big">${s0 ? `${s0.wickets}/${s0.runs}` : "—"}</div>
+              <div class="team-sub">${s0 ? `${fmtOv(s0.legalBalls)} ov` : "Yet to bat"}</div>
+            </div>
+            <div class="vs-pill">VS</div>
+            <div class="team-col right ${st === "live" && inn.teamIndex === 1 ? "batting" : ""}">
+              <div class="team-label">${esc(m.teams[1])}</div>
+              <div class="team-big">${s1 ? `${s1.wickets}/${s1.runs}` : "—"}</div>
+              <div class="team-sub">${s1 ? `${fmtOv(s1.legalBalls)} ov` : "Yet to bat"}</div>
+            </div>
+          </div>`;
+      }
+
+      const statusText = st === "completed"
+        ? m.resultText
+        : st === "upcoming"
+          ? "Match not started yet"
+          : (inn.target !== null ? `${m.teams[inn.teamIndex]} need ${Math.max(0, inn.target - inn.runs)} runs` : `${m.teams[inn.teamIndex]} batting`);
+      const crr = inn.legalBalls > 0 ? ((inn.runs / inn.legalBalls) * 6).toFixed(2) : "0.00";
+      const last6 = inn.ballLog.slice(-6).map(ballBadge).join("");
+
+      return `
+        <div class="scoreboard">
+          <div class="sb-meta">
+            <span>${esc(m.format)} · Inn ${inn.inningsNumber}</span>
+            ${badge}
+          </div>
+          ${teamsHtml}
+          <div class="sb-status">${esc(statusText)}</div>
+          <div class="sb-foot">
+            <span>CRR ${crr} · P'ship ${inn.partnershipRuns} (${inn.partnershipBalls}b)</span>
+            <div class="balls-strip">${last6 || `<span style="opacity:0.6;">No balls</span>`}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderGuestFeed() {
+      const list = allMatches().filter((m) => {
+        const st = matchStatus(m);
+        if (guestFilter === "all") return true;
+        if (guestFilter === "final") return st === "completed";
+        return st === guestFilter;
+      });
+      const el = document.getElementById("guestFeedList");
+      if (!list.length) { el.innerHTML = `<div class="muted">No matches in this view.</div>`; return; }
+      el.innerHTML = list.map((m) => {
+        const st = matchStatus(m);
+        const cur = m.innings[m.currentIndex] || m.innings[0];
+        const s0 = latestTeamScore(m, 0), s1 = latestTeamScore(m, 1);
+        const rowsHtml = m.rules?.singleInnings
+          ? `<div class="feed-team lead"><span>${esc(m.venue || "Backyard")}</span><span class="feed-score">${cur.wickets}/${cur.runs} (${fmtOv(cur.legalBalls)})</span></div>`
+          : `
+            <div class="feed-team ${cur.teamIndex === 0 && st === "live" ? "lead" : ""}"><span>${esc(m.teams[0])}</span><span class="feed-score">${s0 ? `${s0.wickets}/${s0.runs} (${fmtOv(s0.legalBalls)})` : "—"}</span></div>
+            <div class="feed-team ${cur.teamIndex === 1 && st === "live" ? "lead" : ""}"><span>${esc(m.teams[1])}</span><span class="feed-score">${s1 ? `${s1.wickets}/${s1.runs} (${fmtOv(s1.legalBalls)})` : "—"}</span></div>`;
+        const badge = st === "completed" ? `<span class="badge-final">Final</span>` : st === "upcoming" ? `<span class="badge-upcoming">Upcoming</span>` : `<span class="badge-live"><span class="pulse"></span>Live</span>`;
+        const foot = st === "completed" ? m.resultText : st === "upcoming" ? "Scheduled" : (cur.target !== null ? `${m.teams[cur.teamIndex]} need ${Math.max(0, cur.target - cur.runs)}` : `${m.format} · In progress`);
+        return `
+          <button class="feed-card" onclick="openGuestMatch('${esc(m.id)}')">
+            <div class="feed-top">${badge}<span class="muted">${esc(m.format)}</span></div>
+            ${rowsHtml}
+            <div class="feed-bottom">${esc(foot)}</div>
+          </button>`;
+      }).join("");
+    }
+
+    function openGuestMatch(id) {
+      guestMatchId = id;
+      document.getElementById("guestFeedView").style.display = "none";
+      document.getElementById("guestMatchView").style.display = "block";
+      const m = allMatches().find((x) => x.id === id);
+      if (!m) return backToGuestFeed();
+      const sel = document.getElementById("guestInnSelect");
+      sel.innerHTML = m.innings.map((inn, idx) => `<option value="${idx}">${esc(m.rules?.singleInnings ? "Innings" : `${m.teams[inn.teamIndex]} (Inn ${inn.inningsNumber})`)}</option>`).join("");
+      sel.value = String(m.currentIndex ?? 0);
+      renderGuestMatch();
+    }
+
+    function renderGuestMatch() {
+      const m = allMatches().find((x) => x.id === guestMatchId);
+      if (!m) return backToGuestFeed();
+      const inn = m.innings[Number(document.getElementById("guestInnSelect").value)] || m.innings[0];
+      document.getElementById("guestScoreboard").innerHTML = buildScoreboardHtml(m, inn);
+
+      const creaseCard = document.getElementById("guestCreaseCard");
+      if (matchStatus(m) === "live" && !inn.ended) {
+        const s = inn.battingStats[inn.strikerIdx], ns = inn.battingStats[inn.nonStrikerIdx], bw = inn.bowlingStats[inn.bowlerIdx];
+        creaseCard.style.display = "block";
+        document.getElementById("guestCreaseList").innerHTML = `
+          <div class="crease-item on-strike"><span>● ${esc(s?.name || "—")}</span><span>${s ? `${s.runs} (${s.balls})` : ""}</span></div>
+          <div class="crease-item"><span>${esc(ns?.name || "—")}</span><span>${ns ? `${ns.runs} (${ns.balls})` : ""}</span></div>
+          <div class="crease-item"><span class="muted">Bowler: <strong style="color:var(--ink);">${esc(bw?.name || "—")}</strong></span><span>${bw ? `${bw.wickets}/${bw.runs} (${fmtOv(bw.legalBalls)})` : ""}</span></div>`;
+      } else creaseCard.style.display = "none";
+
+      document.getElementById("guestScorecard").innerHTML = scorecardHtml(inn);
+
+      const comm = [];
+      let legal = 0, ov = 0;
+      inn.ballLog.forEach((b) => {
+        comm.unshift({ tag: `${ov}.${(legal % 6) + 1}`, txt: b.isWicket ? `OUT: ${b.batter} (${b.label || "W"})` : `${b.bowler} to ${b.batter}: ${b.label || b.totalRuns}` });
+        if (b.isLegal) { legal += 1; if (legal % 6 === 0) ov += 1; }
+      });
+      document.getElementById("guestComm").innerHTML = comm.length ? comm.map((c) => `<div class="comm-row"><span class="comm-ov">${esc(c.tag)}</span><span>${esc(c.txt)}</span></div>`).join("") : `<div class="muted">No deliveries yet.</div>`;
+    }
+
+    function openAdminMatch(id) {
+      if (!isAdmin()) return;
+      const found = allMatches().find((m) => m.id === id);
+      if (!found) return;
+      match = JSON.parse(JSON.stringify(found));
+      selectedFormat = match.format || "T20";
+      undoStack = [];
+      showScreen("matchScreen", { hub: true, exit: true });
+      switchTab("scorer");
+      updateUI(false);
+    }
+
+    /* Scoring Engine */
+    function pushUndo() { undoStack.push(JSON.stringify(match)); if (undoStack.length > 140) undoStack.shift(); }
+    function undoLast() { if (!isAdmin() || !undoStack.length) return; match = JSON.parse(undoStack.pop()); updateUI(true); toast("Undid"); }
+
+    function swapStrike() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || match.matchComplete) return;
+      [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
+      updateUI(true);
+    }
+
+    function shouldSwapEnds(type, totalRuns) {
+      if (type === "wide" || type === "noball") return totalRuns % 2 === 0;
+      return totalRuns % 2 === 1;
+    }
+
+    function recordBall(runValue, isWicket, type, label = null, isLegal = true) {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || match.matchComplete) return;
+      pushUndo();
+      const bat = cur.battingStats[cur.strikerIdx], bowl = cur.bowlingStats[cur.bowlerIdx];
+      cur.ballLog.push({ totalRuns: runValue, isWicket, isLegal, type, label, batter: bat.name, bowler: bowl.name });
+      cur.runs += runValue; cur.partnershipRuns += runValue;
+      if (type === "run") {
+        bat.runs += runValue; bat.balls += 1; if (runValue === 4) bat.fours += 1; if (runValue === 6) bat.sixes += 1;
+        bowl.runs += runValue; bowl.overRuns += runValue; cur.legalBalls += 1; bowl.legalBalls += 1; cur.partnershipBalls += 1;
+      } else if (type === "wide" || type === "noball") {
+        cur.extras[type] += runValue; bowl.runs += runValue; bowl.overRuns += runValue;
+        if (type === "noball") { bat.balls += 1; if (runValue > 1) { const br = runValue - 1; bat.runs += br; if (br === 4) bat.fours += 1; if (br === 6) bat.sixes += 1; } }
+      } else {
+        cur.extras[type] += runValue; bat.balls += 1; cur.legalBalls += 1; bowl.legalBalls += 1; cur.partnershipBalls += 1;
+      }
+      if (shouldSwapEnds(type, runValue)) [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
+      if (isLegal) endOverIfNeeded(cur);
+      progressMatch();
+      updateUI(true);
+    }
+
+    function endOverIfNeeded(cur) {
+      if (cur.legalBalls > 0 && cur.legalBalls % 6 === 0) {
+        const bowl = cur.bowlingStats[cur.bowlerIdx];
+        if (bowl.overRuns === 0) bowl.maidens += 1;
+        bowl.overRuns = 0;
+        [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
+        [cur.bowlerIdx, cur.keeperIdx] = [cur.keeperIdx, cur.bowlerIdx];
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openExtraModal(type) {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || match.matchComplete) return;
+      const cfg = EXTRA_CFG[type];
+      document.getElementById("extraTitle").textContent = cfg.title;
+      document.getElementById("extraSub").textContent = cfg.sub;
+      const g = document.getElementById("extraGrid");
+      g.innerHTML = "";
+      cfg.opts.forEach((n) => {
+        const b = document.createElement("button");
+        b.className = "modal-key";
+        b.textContent = `${n}${cfg.suffix}`;
+        b.onclick = () => { recordBall(n, false, type, `${n}${cfg.suffix}`, cfg.legal); closeModal("extraModal"); };
+        g.appendChild(b);
+      });
+      openModal("extraModal");
+    }
+
+    function openBowlerModal() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || match.matchComplete) return;
+      document.getElementById("bowlerSelect").innerHTML = cur.bowlingStats.map((b, i) => `<option value="${i}" ${i === cur.bowlerIdx ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+      openModal("bowlerModal");
+    }
+
+    function confirmBowler() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur) return;
+      const i = Number(document.getElementById("bowlerSelect").value);
+      if (i !== cur.bowlerIdx) { cur.bowlerIdx = i; cur.bowlingStats[i].overRuns = 0; }
+      closeModal("bowlerModal"); updateUI(true);
+    }
+
+    function openWicketModal() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || match.matchComplete) return;
+      document.getElementById("wktDelType").value = "legal";
+      document.getElementById("wktBatter").innerHTML = [cur.strikerIdx, cur.nonStrikerIdx].map((i) => `<option value="${i}">${esc(cur.battingStats[i]?.name || "")}</option>`).join("");
+      document.getElementById("wktFielder").innerHTML = `<option value="">— None —</option>` + cur.bowlingStats.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join("");
+      const next = document.getElementById("wktNext");
+      if (cur.useRotation) next.innerHTML = `<option value="__Q__">${esc(cur.fieldQueue[0] || "Next")}</option>`;
+      else {
+        const av = cur.battingStats.map((b, i) => ({ b, i })).filter(({ b, i }) => !b.out && i !== cur.strikerIdx && i !== cur.nonStrikerIdx);
+        next.innerHTML = av.length ? av.map(({ b, i }) => `<option value="${i}">${esc(b.name)}</option>`).join("") : `<option value="-1">All Out</option>`;
+      }
+      document.querySelector('#wktType option[value="Six and Out"]').style.display = match.rules.sixAndOut ? "block" : "none";
+      document.getElementById("wktType").value = "Bowled";
+      toggleFielder();
+      openModal("wicketModal");
+    }
+
+    function toggleFielder() {
+      const t = document.getElementById("wktType").value;
+      document.getElementById("fielderBox").style.display = (t === "Caught" || t === "Run Out" || t === "Stumped") ? "block" : "none";
+    }
+
+    function applyWicket(cur, outIdx, type, fielder, isSixOut, delType) {
+      const bat = cur.battingStats[outIdx], bowl = cur.bowlingStats[cur.bowlerIdx];
+      const legal = delType === "legal", pen = legal ? 0 : 1;
+      bat.out = true;
+      if (legal || delType === "noball") bat.balls += 1;
+      if (isSixOut) { bat.runs += 6; bat.sixes += 1; bowl.runs += 6; bowl.overRuns += 6; cur.runs += 6; cur.partnershipRuns += 6; }
+      else if (pen) { cur.runs += pen; cur.partnershipRuns += pen; bowl.runs += pen; bowl.overRuns += pen; cur.extras[delType] += pen; }
+      bat.dismissal = isSixOut ? `6 & out b ${bowl.name}` : type === "Bowled" ? `b ${bowl.name}` : type === "Caught" ? `${fielder ? "c " + fielder + " " : ""}b ${bowl.name}` : type === "Run Out" ? `run out${fielder ? " (" + fielder + ")" : ""}` : `${type.toLowerCase()} b ${bowl.name}`;
+      if (legal && type !== "Run Out" && type !== "Retired") bowl.wickets += 1;
+      if (legal) { bowl.legalBalls += 1; cur.legalBalls += 1; cur.partnershipBalls += 1; }
+      cur.wickets += 1;
+      cur.ballLog.push({ totalRuns: isSixOut ? 6 : pen, isWicket: true, isLegal: legal, type: isSixOut ? "sixout" : "wicket", label: isSixOut ? "6W" : (legal ? "W" : `W+${delType === "noball" ? "nb" : "w"}`), bowler: bowl.name, batter: bat.name });
+      if (cur.useRotation) {
+        const inc = cur.fieldQueue.shift() || bat.name;
+        cur.outOrderQueue.push(bat.name);
+        cur.fieldQueue = [...cur.fieldQueue.filter((n) => n !== bat.name), bat.name];
+        cur.battingStats.push(createBatter(inc, `c_${cur.legalBalls}_${inc}`));
+        const ni = cur.battingStats.length - 1;
+        if (outIdx === cur.strikerIdx) cur.strikerIdx = ni; else cur.nonStrikerIdx = ni;
+        cur.bowlerIdx = cur.bowlingStats.indexOf(ensureBowler(cur, cur.fieldQueue[0] || bowl.name));
+      } else {
+        const ni = Number(document.getElementById("wktNext").value);
+        if (ni >= 0) { cur.battingStats[ni].hasBatted = true; if (outIdx === cur.strikerIdx) cur.strikerIdx = ni; else cur.nonStrikerIdx = ni; }
+      }
+      cur.partnershipRuns = 0; cur.partnershipBalls = 0;
+      if (legal) endOverIfNeeded(cur);
+      progressMatch();
+    }
+
+    function confirmWicket() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur) return;
+      pushUndo();
+      const t = document.getElementById("wktType").value;
+      applyWicket(cur, Number(document.getElementById("wktBatter").value), t, document.getElementById("wktFielder").value, t === "Six and Out", document.getElementById("wktDelType").value);
+      closeModal("wicketModal"); updateUI(true);
+    }
+
+    function recordSixAndOut() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || match.matchComplete || !match.rules.sixAndOut) return;
+      pushUndo(); applyWicket(cur, cur.strikerIdx, "Six and Out", "", true, "legal"); updateUI(true);
+    }
+
+    function declareInnings() {
+      if (!isAdmin()) return;
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || cur.ended || !match.rules.isTest) return;
+      pushUndo(); cur.ended = true; cur.endReason = "Declared"; progressMatch(); updateUI(true);
+    }
+
+    function nextPlan() {
+      const cur = match.innings[match.currentIndex];
+      if (match.rules.singleInnings) return { ok: false };
+      const other = cur.teamIndex === 0 ? 1 : 0;
+      if (match.format === "T20" || match.format === "ODI") return match.innings.length === 1 ? { ok: true, label: `Start ${match.teams[other]} Innings`, next: createInnings(other, cur.teamIndex, 1, cur.runs + 1) } : { ok: false };
+      if (match.innings.length < 4) {
+        const num = match.innings.filter((i) => i.teamIndex === other).length + 1;
+        const t0 = match.innings.filter((i) => i.teamIndex === 0).reduce((s, i) => s + i.runs, 0);
+        const t1 = match.innings.filter((i) => i.teamIndex === 1).reduce((s, i) => s + i.runs, 0);
+        const target = match.innings.length === 3 ? ((other === 0 ? t1 - t0 : t0 - t1) + 1) : null;
+        return { ok: true, label: `Start ${match.teams[other]} Inn ${num}`, next: createInnings(other, cur.teamIndex, num, target) };
+      }
+      return { ok: false };
+    }
+
+    function progressMatch() {
+      const cur = match.innings[match.currentIndex];
+      if (cur.useRotation) {
+        const totalPlayers = new Set([...(match.players?.[0] || []), ...(match.players?.[1] || [])]).size || 1;
+        const maxOuts = match.rules.rotations ? match.rules.rotations * totalPlayers : null;
+        if (maxOuts !== null && cur.wickets >= maxOuts) {
+          cur.ended = true;
+          cur.endReason = "Rotations complete";
+        }
+      } else {
+        const maxBalls = match.rules.maxOvers ? match.rules.maxOvers * 6 : null;
+        const maxW = Math.min(10, Math.max(1, cur.battingStats.length - 1));
+        if (cur.wickets >= maxW) { cur.ended = true; cur.endReason = "All out"; }
+        else if (maxBalls !== null && cur.legalBalls >= maxBalls) { cur.ended = true; cur.endReason = "Overs complete"; }
+        else if (cur.target !== null && cur.runs >= cur.target) { cur.ended = true; cur.endReason = "Target reached"; }
+      }
+      if (!cur.ended) { match.matchComplete = false; match.status = "live"; match.resultText = ""; return; }
+      if (!nextPlan().ok) {
+        match.matchComplete = true;
+        match.status = "completed";
+        if (match.rules.singleInnings) match.resultText = `Complete · ${cur.wickets}/${cur.runs} (${fmtOv(cur.legalBalls)} ov)`;
+        else if (match.format === "T20" || match.format === "ODI") {
+          const i1 = match.innings[0], i2 = match.innings[1];
+          match.resultText = !i2 ? "Innings 1 complete" : i2.runs >= i1.runs + 1 ? `${match.teams[i2.teamIndex]} won` : i2.runs < i1.runs ? `${match.teams[i1.teamIndex]} won by ${i1.runs - i2.runs} runs` : "Tied";
+        } else {
+          const t0 = match.innings.filter((i) => i.teamIndex === 0).reduce((s, i) => s + i.runs, 0);
+          const t1 = match.innings.filter((i) => i.teamIndex === 1).reduce((s, i) => s + i.runs, 0);
+          match.resultText = t0 > t1 ? `${match.teams[0]} won by ${t0 - t1} runs` : t1 > t0 ? `${match.teams[1]} won by ${t1 - t0} runs` : "Drawn";
+        }
+      }
+    }
+
+    function advanceInnings() {
+      if (!isAdmin()) return;
+      const p = nextPlan();
+      if (!p.ok) return;
+      pushUndo(); match.innings.push(p.next); match.currentIndex = match.innings.length - 1; updateUI(true);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll("#matchScreen .tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["scorer", "scorecard"].forEach((t) => { document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none"; });
+      if (tab === "scorecard") renderScorecard();
+    }
+
+    function groupOvers(log) {
+      const out = []; let cur = [], l = 0;
+      log.forEach((b) => { cur.push(b); if (b.isLegal) l += 1; if (l === 6) { out.push(cur); cur = []; l = 0; } });
+      if (cur.length) out.push(cur);
+      return out;
+    }
+
+    function syncSelect(id) {
+      const sel = document.getElementById(id), prev = sel.value;
+      sel.innerHTML = match.innings.map((inn, i) => `<option value="${i}">${esc(match.rules.singleInnings ? "Innings" : `${match.teams[inn.teamIndex]} (Inn ${inn.inningsNumber})`)}</option>`).join("");
+      sel.value = (prev !== "" && Number(prev) < match.innings.length) ? prev : String(match.currentIndex);
+      return match.innings[Number(sel.value)] || match.innings[match.currentIndex];
+    }
+
+    function renderHistory() {
+      const inn = syncSelect("historyInnSelect"), el = document.getElementById("historyList");
+      if (!inn.ballLog.length) { el.innerHTML = `<div class="muted">No deliveries yet.</div>`; return; }
+      const overs = groupOvers(inn.ballLog);
+      el.innerHTML = "";
+      for (let i = overs.length - 1; i >= 0; i--) {
+        const balls = overs[i];
+        const runs = balls.reduce((s, b) => s + b.totalRuns, 0);
+        const wkts = balls.filter((b) => b.isWicket).length;
+        const bnds = balls.filter((b) => !b.isWicket && b.type === "run" && (b.totalRuns === 4 || b.totalRuns === 6)).length;
+        const exs = balls.filter((b) => !b.isWicket && b.type !== "run").length;
+        const tags = [
+          wkts ? `<span class="mini-tag w">${wkts} Wkt</span>` : "",
+          bnds ? `<span class="mini-tag b">${bnds} Bnd</span>` : "",
+          exs ? `<span class="mini-tag x">${exs} Ext</span>` : ""
+        ].filter(Boolean).join("");
+        el.innerHTML += `
+          <div class="over-card">
+            <div class="over-top">
+              <span>Over ${i + 1} · ${runs} runs</span>
+              <div class="over-summary-tags">${tags || `<span class="mini-tag">Quiet</span>`}</div>
+            </div>
+            <div class="balls-strip">${balls.map(ballBadge).join("")}</div>
+          </div>`;
+      }
+    }
+
+    function scorecardHtml(inn) {
+      const bat = inn.battingStats.filter((b) => b.hasBatted).map((b) => `<tr><td><strong>${esc(b.name)}</strong><span class="sub-out">${esc(b.out ? b.dismissal : "not out")}</span></td><td class="num"><strong>${b.runs}</strong></td><td class="num">${b.balls}</td><td class="num">${b.fours}</td><td class="num">${b.sixes}</td></tr>`).join("");
+      const bowl = inn.bowlingStats.filter((b) => b.legalBalls || b.runs || b.wickets).map((b) => `<tr><td><strong>${esc(b.name)}</strong></td><td class="num">${fmtOv(b.legalBalls)}</td><td class="num">${b.maidens}</td><td class="num">${b.runs}</td><td class="num"><strong>${b.wickets}</strong></td></tr>`).join("");
+      return `<div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th></tr></thead><tbody>${bat || `<tr><td colspan="5">No data</td></tr>`}</tbody></table></div><div class="table-wrap"><table><thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th></tr></thead><tbody>${bowl || `<tr><td colspan="5">No data</td></tr>`}</tbody></table></div>`;
+    }
+
+    function renderScorecard() { document.getElementById("scorecardContent").innerHTML = scorecardHtml(syncSelect("scorecardInnSelect")); }
+
+    function updateUI(push = false) {
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur) return;
+      if (push) pushMatch(match);
+
+      document.getElementById("adminScoreboard").innerHTML = buildScoreboardHtml(match, cur);
+
+      const banner = document.getElementById("inningsBanner"), crease = document.getElementById("creaseCard"), keypad = document.getElementById("keypadCard");
+      if (match.matchComplete) {
+        banner.classList.remove("show"); crease.style.display = "none"; keypad.style.display = "none";
+      } else if (cur.ended) {
+        const pl = nextPlan();
+        banner.classList.add("show");
+        document.getElementById("inningsBannerText").textContent = `${cur.endReason} · ${cur.wickets}/${cur.runs} (${fmtOv(cur.legalBalls)} ov)`;
+        document.getElementById("nextInnBtn").textContent = pl.label;
+        crease.style.display = "none"; keypad.style.display = "none";
+      } else {
+        banner.classList.remove("show"); crease.style.display = "block"; keypad.style.display = "block";
+      }
+
+      const s = cur.battingStats[cur.strikerIdx], ns = cur.battingStats[cur.nonStrikerIdx], bw = cur.bowlingStats[cur.bowlerIdx];
+      document.getElementById("creaseList").innerHTML = `
+        <div class="crease-item on-strike"><span>● ${esc(s?.name || "—")}</span><span>${s ? `${s.runs} (${s.balls})` : ""}</span></div>
+        <div class="crease-item"><span>${esc(ns?.name || "—")}</span><span>${ns ? `${ns.runs} (${ns.balls})` : ""}</span></div>
+        <div class="crease-item"><span class="muted">Bowler: <strong style="color:var(--ink);">${esc(bw?.name || "—")}</strong></span><span>${bw ? `${bw.wickets}/${bw.runs} (${fmtOv(bw.legalBalls)})` : ""}</span></div>`;
+
+      document.getElementById("wktRow").classList.toggle("six-out", match.rules.sixAndOut);
+      document.getElementById("sixOutBtn").style.display = match.rules.sixAndOut ? "block" : "none";
+      document.getElementById("declareBtn").style.display = match.rules.isTest && !cur.ended && !match.matchComplete ? "block" : "none";
+      document.getElementById("undoBtn").disabled = !undoStack.length;
+
+      renderHistory();
+      if (document.getElementById("tab-scorecard").style.display !== "none") renderScorecard();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("matchScreen").style.display === "none" || !isAdmin()) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (["0", "1", "2", "3", "4", "6"].includes(e.key)) recordBall(Number(e.key), false, "run");
+      if (e.key.toLowerCase() === "u") undoLast();
+      if (e.key.toLowerCase() === "s") swapStrike();
+    });
+
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshMatchesFromCloud(); });
+
+    (async () => {
+      subscribeRealtime();
+      await Promise.all([refreshMatchesFromCloud(), loadProfiles()]);
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        currentProfile = await loadCurrentProfile(data.session.user.id);
+        if (currentProfile) routeAfterLogin();
+      }
+    })();
+  </script>
+</body>
+</html>
