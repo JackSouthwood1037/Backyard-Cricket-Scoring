@@ -2140,16 +2140,22 @@
       const cur = match?.innings?.[match.currentIndex];
       if (!cur || cur.ended || match.matchComplete) return;
       document.getElementById("wktDelType").value = "legal";
-      document.getElementById("wktBatter").innerHTML = [cur.strikerIdx, cur.nonStrikerIdx].map((i) => `<option value="${i}">${esc(cur.battingStats[i]?.name || "")}</option>`).join("");
-      document.getElementById("wktFielder").innerHTML = `<option value="">— None —</option>` + cur.bowlingStats.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join("");
-      document.getElementById("wktCompletedRuns").value = "0";
+      document.getElementById("wktBatter").innerHTML = [cur.strikerIdx, cur.nonStrikerIdx]
+        .map((i) => `<option value="${i}">${esc(cur.battingStats[i]?.name || "")}</option>`)
+        .join("");
+      document.getElementById("wktFielder").innerHTML =
+        `<option value="">— None —</option>` +
+        cur.bowlingStats.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join("");
+      const runsInput = document.getElementById("wktCompletedRuns");
+      if (runsInput) runsInput.value = "0";
       const next = document.getElementById("wktNext");
       if (cur.useRotation) next.innerHTML = `<option value="__Q__">${esc(cur.fieldQueue[0] || "Next")}</option>`;
       else {
         const av = cur.battingStats.map((b, i) => ({ b, i })).filter(({ b, i }) => !b.out && i !== cur.strikerIdx && i !== cur.nonStrikerIdx);
         next.innerHTML = av.length ? av.map(({ b, i }) => `<option value="${i}">${esc(b.name)}</option>`).join("") : `<option value="-1">All Out</option>`;
       }
-      document.querySelector('#wktType option[value="Six and Out"]').style.display = match.rules.sixAndOut ? "block" : "none";
+      const sixOutOpt = document.querySelector('#wktType option[value="Six and Out"]');
+      if (sixOutOpt) sixOutOpt.style.display = match.rules.sixAndOut ? "block" : "none";
       document.getElementById("wktType").value = "Bowled";
       toggleFielder();
       openModal("wicketModal");
@@ -2157,8 +2163,10 @@
 
     function toggleFielder() {
       const t = document.getElementById("wktType").value;
-      document.getElementById("fielderBox").style.display = (t === "Caught" || t === "Run Out" || t === "Stumped") ? "block" : "none";
-      document.getElementById("completedRunsBox").style.display = t === "Run Out" ? "block" : "none";
+      const fielderBox = document.getElementById("fielderBox");
+      const runsBox = document.getElementById("completedRunsBox");
+      if (fielderBox) fielderBox.style.display = (t === "Caught" || t === "Run Out" || t === "Stumped") ? "block" : "none";
+      if (runsBox) runsBox.style.display = t === "Run Out" ? "block" : "none";
     }
 
     function applyWicket(cur, outIdx, type, fielder, isSixOut, delType, completedRuns = 0) {
@@ -2232,7 +2240,8 @@
       if (!cur) return;
       pushUndo();
       const t = document.getElementById("wktType").value;
-      const completedRuns = Number(document.getElementById("wktCompletedRuns").value || 0);
+      const runsInput = document.getElementById("wktCompletedRuns");
+      const completedRuns = runsInput ? Number(runsInput.value || 0) : 0;
       applyWicket(cur, Number(document.getElementById("wktBatter").value), t, document.getElementById("wktFielder").value, t === "Six and Out", document.getElementById("wktDelType").value, completedRuns);
       closeModal("wicketModal"); updateUI(true);
     }
