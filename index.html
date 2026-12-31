@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#14532d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Backyard Cricket" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <!-- Place a 180x180 apple-touch-icon.png next to index.html so iOS Add to Home Screen always shows the green cricket icon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314532d'/%3E%3Cstop offset='100%25' stop-color='%2315803d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='122' text-anchor='middle' font-size='96'%3E%F0%9F%8F%8F%3C/text%3E%3C/svg%3E" />
   <script>
     (function setAppleTouchIcon() {
@@ -20,6 +22,22 @@
         grad.addColorStop(1, "#15803d");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
+
+        ctx.save();
+        ctx.translate(92, 92);
+        ctx.rotate(-0.62);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.roundRect(-14, -44, 28, 68, 6);
+        ctx.fill();
+        ctx.fillStyle = "#fde68a";
+        ctx.fillRect(-4, 24, 8, 28);
+        ctx.restore();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(124, 118, 18, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.font = "92px 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
         ctx.textAlign = "center";
@@ -74,6 +92,7 @@
 
     .shell { max-width: 1120px; margin: 0 auto; }
 
+    /* Header — zero scroll, zero ellipsis, clean wrap, hidden on login */
     .nav {
       position: sticky; top: 0; z-index: 60;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
@@ -81,14 +100,22 @@
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px);
       border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
-    .brand { display: flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
+    .brand {
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
+      flex-shrink: 0;
+    }
     .logo {
       width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; flex-shrink: 0;
       color: #fff; font-size: 0.78rem; line-height: 1;
       background: linear-gradient(145deg, var(--brand), var(--brand-2));
     }
-    .brand-title { font-weight: 800; font-size: 0.78rem; letter-spacing: -0.01em; color: var(--brand); white-space: nowrap; }
-    .page-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+    .brand-title {
+      font-weight: 800; font-size: 0.78rem; letter-spacing: -0.01em; color: var(--brand);
+      white-space: nowrap;
+    }
+    .page-nav {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
+    }
     .page-btn {
       border: 1px solid transparent; background: transparent; color: var(--muted);
       border-radius: 999px; padding: 3px 7px; font-size: 0.69rem; font-weight: 700; cursor: pointer;
@@ -96,7 +123,9 @@
     }
     .page-btn:hover { background: var(--surface-2); color: var(--ink); }
     .page-btn.active { background: var(--brand); color: #fff; }
-    .nav-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .nav-right {
+      display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
 
     @media (min-width: 760px) {
       .nav { border-radius: 999px; padding: 7px 14px; gap: 10px; }
@@ -127,6 +156,7 @@
     .error-text { color: var(--live); font-size: 0.82rem; font-weight: 600; margin-top: 6px; min-height: 18px; }
     .ok-text { color: var(--brand-2); font-size: 0.82rem; font-weight: 600; }
 
+    /* Login */
     .login-card { max-width: 440px; margin: 28px auto 0; padding: 32px 26px; }
     .login-head { text-align: center; margin-bottom: 24px; }
     .login-head h2 { font-size: 1.7rem; font-weight: 600; color: var(--brand); margin-top: 8px; margin-bottom: 6px; }
@@ -139,9 +169,11 @@
     .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
     .login-guest-actions { display: grid; gap: 10px; }
 
+    /* Role Request Banner */
     .role-req-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .role-req-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+    /* Layouts */
     .admin-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     @media (min-width: 900px) { .admin-layout { grid-template-columns: 1fr 1fr; } }
     .hub-stack { display: grid; gap: 14px; }
@@ -164,6 +196,7 @@
     .account-controls { display: flex; gap: 6px; align-items: center; }
     .account-controls select { width: auto; padding: 5px 8px; font-size: 0.8rem; border-radius: 8px; }
 
+    /* Scoreboard */
     .scoreboard {
       background: linear-gradient(160deg, #0d1d14 0%, #132c1e 60%, #0f172a 100%);
       color: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-lg); margin-bottom: 14px;
@@ -185,6 +218,7 @@
     .sb-status { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); font-size: 0.86rem; font-weight: 700; text-align: center; }
     .sb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.78rem; color: rgba(255, 255, 255, 0.78); }
 
+    /* Balls */
     .balls-strip { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .ball {
       min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px;
@@ -198,12 +232,11 @@
     .ball.bx { background: var(--extra-soft); color: var(--extra); border-color: var(--extra-line); }
     .ball.bw { background: var(--live); color: #fff; border-color: #991b1b; }
     .scoreboard .ball { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.16); color: #fff; }
-    .scoreboard .ball.b0 { background: rgba(148, 163, 184, 0.18); color: rgba(255, 255, 255, 0.62); border-color: rgba(255, 255, 255, 0.14); }
-    .scoreboard .ball.br { background: rgba(34, 197, 94, 0.25); color: #dcfce7; border-color: rgba(74, 222, 128, 0.45); }
     .scoreboard .ball.b4, .scoreboard .ball.b6 { background: #22c55e; color: #052e16; border-color: transparent; }
     .scoreboard .ball.bx { background: #f59e0b; color: #271300; border-color: transparent; }
     .scoreboard .ball.bw { background: #ef4444; color: #fff; border-color: transparent; }
 
+    /* Feed & Stats */
     .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 13px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
@@ -223,6 +256,7 @@
     .stat-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: 2px; }
     .chart-wrap { width: 100%; overflow-x: auto; padding: 8px 0; }
 
+    /* Crease & Keypad */
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 860px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; align-items: start; } }
     .crease-list { display: grid; gap: 7px; }
@@ -248,6 +282,7 @@
     .tab { border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.88rem; padding: 9px; border-radius: 10px; cursor: pointer; }
     .tab.active { background: var(--surface); color: var(--brand); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
 
+    /* Over List & Tables */
     .history-scroll, .comm-scroll { max-height: 480px; overflow-y: auto; display: grid; gap: 8px; }
     .over-card { padding: 10px 12px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: 8px; }
     .over-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; }
@@ -268,6 +303,7 @@
     tr.highlight-row { background: var(--brand-soft); }
     .sub-out { display: block; font-size: 0.74rem; color: var(--muted); }
 
+    /* Setup */
     .format-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
     @media (min-width: 560px) { .format-grid { grid-template-columns: repeat(4, 1fr); } }
     .fmt-btn { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 700; cursor: pointer; }
@@ -280,6 +316,7 @@
     input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: #fff; color: var(--ink); }
     textarea { min-height: 88px; resize: vertical; margin-bottom: 8px; }
 
+    /* Modals & Toast */
     .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 200; }
     @media (min-width: 640px) { .backdrop { align-items: center; } }
     .backdrop.open { display: flex; }
@@ -290,7 +327,7 @@
     .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .modal-key { padding: 13px 6px; border-radius: 12px; border: 1px solid var(--extra-line); background: var(--extra-soft); color: var(--extra); font-weight: 800; font-size: 1rem; cursor: pointer; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 400; max-width: 92vw; text-align: center; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 400; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .banner { display: none; background: var(--extra-soft); border: 1px solid var(--extra-line); color: var(--extra); border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px; }
     .banner.show { display: block; }
@@ -348,7 +385,7 @@
       </div>
     </section>
 
-    <!-- PAGE 1: MATCHES -->
+    <!-- PAGE 1: MATCHES (Everyone + Admin match controls) -->
     <section id="matchesPage">
       <div class="card role-req-card" id="guestRoleRequestCard" style="display:none;">
         <div>
@@ -403,7 +440,7 @@
       </div>
     </section>
 
-    <!-- PAGE 2: PLAYER STATS -->
+    <!-- PAGE 2: PLAYER STATS (Admins & Players only) -->
     <section id="statsPage" style="display:none;">
       <div class="card">
         <div class="section-head">
@@ -428,7 +465,7 @@
       </div>
     </section>
 
-    <!-- PAGE 3: ADMIN CONTROLS -->
+    <!-- PAGE 3: ADMIN CONTROLS (Admins only) -->
     <section id="adminPage" style="display:none;">
       <div class="admin-layout">
         <div class="hub-stack">
@@ -443,7 +480,7 @@
           <div class="card" style="margin-bottom:0;">
             <div class="section-head">
               <div class="eyebrow">Accounts</div>
-              <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Info</button>
+              <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Create Account</button>
             </div>
             <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
           </div>
@@ -472,7 +509,7 @@
       </div>
     </section>
 
-    <!-- SETUP -->
+    <!-- SETUP (Admin) -->
     <section id="setupScreen" style="display:none;">
       <div class="card">
         <div class="section-head">
@@ -537,7 +574,7 @@
       </div>
     </section>
 
-    <!-- LIVE SCORER -->
+    <!-- LIVE SCORER (Admin) -->
     <section id="matchScreen" style="display:none;">
       <div class="tabs">
         <button class="tab active" data-tab="scorer" onclick="switchTab('scorer')">Scorer</button>
@@ -616,11 +653,11 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Account Signup Modal (no email box; hidden alias used for Supabase Auth) -->
+  <!-- Account Signup Modal (always creates Guest account) -->
   <div class="backdrop" id="guestSignupModal" onclick="if(event.target===this) closeModal('guestSignupModal')">
     <form class="modal" onsubmit="submitAccountSignup(event)">
       <h3>Create Account</h3>
-      <p>New accounts start as Guest. You can request Player or Admin after signing in.</p>
+      <p>All new accounts start as Guest. You can request Player or Admin after signing in.</p>
       <div style="margin-bottom:10px;">
         <label class="lbl" for="guestNewUser">Username</label>
         <input type="text" id="guestNewUser" autocomplete="username" required />
@@ -637,15 +674,33 @@
     </form>
   </div>
 
-  <!-- Admin Auth Info Modal -->
+  <!-- Admin Create Account Modal -->
   <div class="backdrop" id="adminCreateAccountModal" onclick="if(event.target===this) closeModal('adminCreateAccountModal')">
-    <div class="modal">
-      <h3>Account Management</h3>
-      <p>New users sign up via Create Account (starting as Guest). Approve pending Role Requests on the left to promote them to Player or Admin.</p>
-      <div class="modal-actions" style="grid-template-columns:1fr;">
-        <button type="button" class="btn primary square" onclick="closeModal('adminCreateAccountModal')">Got It</button>
+    <form class="modal" onsubmit="submitAdminCreateAccount(event)">
+      <h3>Create Account</h3>
+      <p>Add a new Guest, Player, or Admin account</p>
+      <div style="margin-bottom:10px;">
+        <label class="lbl" for="adminNewUser">Username</label>
+        <input type="text" id="adminNewUser" required />
       </div>
-    </div>
+      <div style="margin-bottom:10px;">
+        <label class="lbl" for="adminNewPass">Password</label>
+        <input type="password" id="adminNewPass" minlength="6" required />
+      </div>
+      <div>
+        <label class="lbl" for="adminNewRole">Role</label>
+        <select id="adminNewRole">
+          <option value="guest">Guest</option>
+          <option value="player">Player</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="error-text" id="adminCreateError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn square" onclick="closeModal('adminCreateAccountModal')">Cancel</button>
+        <button type="submit" class="btn primary square">Create</button>
+      </div>
+    </form>
   </div>
 
   <!-- Extra Modal -->
@@ -663,11 +718,11 @@
     <div class="modal">
       <h3>Wicket</h3>
       <p>Select dismissal details</p>
-      <div style="margin-bottom:10px;"><label class="lbl" for="wktDelType">Delivery</label><select id="wktDelType"><option value="legal">Legal</option><option value="noball">No Ball</option><option value="wide">Wide</option></select></div>
-      <div style="margin-bottom:10px;"><label class="lbl" for="wktBatter">Batter</label><select id="wktBatter"></select></div>
-      <div style="margin-bottom:10px;"><label class="lbl" for="wktType">Type</label><select id="wktType" onchange="toggleFielder()"><option>Bowled</option><option>Caught</option><option>Run Out</option><option>LBW</option><option>Stumped</option><option>Hit Wicket</option><option>Six and Out</option><option>Retired</option></select></div>
-      <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktFielder">Fielder</label><select id="wktFielder"></select></div>
-      <div style="margin-bottom:10px;"><label class="lbl" for="wktNext">Next Batter</label><select id="wktNext"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Delivery</label><select id="wktDelType"><option value="legal">Legal</option><option value="noball">No Ball</option><option value="wide">Wide</option></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Batter</label><select id="wktBatter"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Type</label><select id="wktType" onchange="toggleFielder()"><option>Bowled</option><option>Caught</option><option>Run Out</option><option>LBW</option><option>Stumped</option><option>Hit Wicket</option><option>Six and Out</option><option>Retired</option></select></div>
+      <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl">Fielder</label><select id="wktFielder"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Next Batter</label><select id="wktNext"></select></div>
       <div class="modal-actions">
         <button class="btn square" onclick="closeModal('wicketModal')">Cancel</button>
         <button class="btn primary square" style="background:var(--live);" onclick="confirmWicket()">Confirm</button>
@@ -680,7 +735,6 @@
     <div class="modal">
       <h3>Bowler</h3>
       <p>Choose bowler for this over</p>
-      <label class="lbl" for="bowlerSelect">Bowler</label>
       <select id="bowlerSelect"></select>
       <div class="modal-actions">
         <button class="btn square" onclick="closeModal('bowlerModal')">Cancel</button>
@@ -742,6 +796,7 @@
     const MATCHES_TABLE = "cricket_matches";
     const PROFILES_TABLE = "profiles";
     const ROLE_REQUESTS_TABLE = "role_requests";
+    const SESSION_KEY = "bc_session_profile_v1";
 
     const FORMAT_RULES = {
       T20: { label: "T20", maxOvers: 20, singleInnings: false, isTest: false, sixAndOut: false },
@@ -752,7 +807,7 @@
 
     const EXTRA_CFG = {
       wide: { title: "Wide", suffix: "w", legal: false, sub: "1w = stay · 2w = swap ends", opts: [1, 2, 3, 4, 5, 6] },
-      noball: { title: "No Ball", suffix: "nb", legal: false, sub: "1nb penalty + bat runs (even swaps)", opts: [1, 2, 3, 4, 5, 6, 7] },
+      noball: { title: "No Ball", suffix: "nb", legal: false, sub: "1nb = stay · 2nb = swap ends", opts: [1, 2, 3, 4, 5, 6, 7] },
       bye: { title: "Bye", suffix: "b", legal: true, sub: "Legal ball · odd swaps ends", opts: [1, 2, 3, 4, 5, 6] },
       legbye: { title: "Leg Bye", suffix: "lb", legal: true, sub: "Legal ball · odd swaps ends", opts: [1, 2, 3, 4, 5, 6] }
     };
@@ -767,7 +822,7 @@
     let cloudRoleRequests = [];
     let currentProfile = null;
     let undoStack = [];
-    let refreshTimers = { matches: null, profiles: null, requests: null };
+    let syncTimer = null;
     let toastTimer = null;
     let lastSyncAt = null;
 
@@ -776,7 +831,18 @@
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const fmtOv = (b) => `${Math.floor(b / 6)}.${b % 6}`;
     const norm = (v) => String(v ?? "").trim().toLowerCase();
-    const usernameToAuthEmail = (username) => `${norm(username).replace(/[^a-z0-9._-]/g, "") || "user"}@backyard.local`;
+
+    function makeSalt() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(`${salt}:${password}`);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
     function isAdmin() { return currentProfile?.role === "admin"; }
     function isPlayer() { return currentProfile?.role === "player"; }
@@ -794,22 +860,10 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
-    function undoStorageKey(matchId) { return `bc_undo_${matchId}`; }
-    function loadUndoStack(matchId) {
-      try {
-        const arr = JSON.parse(sessionStorage.getItem(undoStorageKey(matchId)) || "[]");
-        return Array.isArray(arr) ? arr.slice(-140) : [];
-      } catch (_) { return []; }
-    }
-    function saveUndoStack(matchId) {
-      if (!matchId) return;
-      try { sessionStorage.setItem(undoStorageKey(matchId), JSON.stringify(undoStack.slice(-140))); } catch (_) {}
-    }
-
-    /* Navigation */
+    /* Navigation & Role Gating */
     function updateNavChrome() {
       const mainNav = document.getElementById("mainNav");
       const pageNav = document.getElementById("pageNav");
@@ -828,8 +882,14 @@
       newMatchBtn.style.display = isAdmin() ? "inline-block" : "none";
       detailScorerBtn.style.display = isAdmin() ? "inline-block" : "none";
 
-      signInBtn.style.display = currentProfile ? "none" : "inline-block";
-      exitBtn.style.display = currentProfile ? "inline-block" : "none";
+      if (currentProfile) {
+        signInBtn.style.display = "none";
+        exitBtn.style.display = "inline-block";
+      } else {
+        signInBtn.style.display = "inline-block";
+        exitBtn.style.display = "none";
+      }
+
       document.querySelectorAll(".page-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === activePage));
     }
 
@@ -844,8 +904,14 @@
     }
 
     function navigateTo(page) {
-      if (page === "stats" && !canViewStats()) { toast("Player Stats is for Players and Admins"); page = "matches"; }
-      if (page === "admin" && !isAdmin()) { toast("Admin Controls is for Admins only"); page = "matches"; }
+      if (page === "stats" && !canViewStats()) {
+        toast("Player Stats is for Players and Admins");
+        page = "matches";
+      }
+      if (page === "admin" && !isAdmin()) {
+        toast("Admin Controls is for Admins only");
+        page = "matches";
+      }
       activePage = page;
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("setupScreen").style.display = "none";
@@ -853,32 +919,37 @@
       document.getElementById("matchesPage").style.display = page === "matches" ? "block" : "none";
       document.getElementById("statsPage").style.display = page === "stats" ? "block" : "none";
       document.getElementById("adminPage").style.display = page === "admin" ? "block" : "none";
-      refreshActivePage();
+
+      if (page === "matches") {
+        renderGuestRoleRequestCard();
+        if (guestMatchId) renderGuestMatch();
+        else renderGuestFeed();
+      } else if (page === "stats") {
+        populateStatsPlayerPicker();
+        renderStatsPage();
+      } else if (page === "admin") {
+        renderAdminRoleRequests();
+        renderAdminAccounts();
+        renderAdminMatchControls();
+        renderAdminSyncMeta();
+      }
+      updateNavChrome();
     }
 
     /* Cloud Sync */
-    async function syncCurrentProfileFromAuth(session) {
-      const user = session?.user;
-      if (!user) { currentProfile = null; return; }
-      const { data, error } = await sb.from(PROFILES_TABLE).select("id,username,role").eq("id", user.id).maybeSingle();
-      if (!error && data) {
-        currentProfile = { id: data.id, username: data.username, role: data.role };
-      } else {
-        const fallbackName = user.user_metadata?.username || (user.email ? user.email.split("@")[0] : "user");
-        currentProfile = { id: user.id, username: fallbackName, role: "guest" };
-      }
-      if (activePage === "admin" && !isAdmin()) navigateTo("matches");
-      if (activePage === "stats" && !canViewStats()) navigateTo("matches");
-    }
-
     async function loadProfiles() {
-      const { data, error } = await sb.from(PROFILES_TABLE).select("id,username,role,created_at").order("username", { ascending: true });
-      if (error) { toast("Could not load profiles"); return; }
-      if (Array.isArray(data)) {
+      const { data, error } = await sb.from(PROFILES_TABLE).select("id,username,role,password_hash,password_salt,created_at").order("username", { ascending: true });
+      if (!error && Array.isArray(data)) {
         cloudProfiles = data;
         if (currentProfile?.id) {
           const fresh = data.find((p) => p.id === currentProfile.id);
-          if (fresh) currentProfile = { id: fresh.id, username: fresh.username, role: fresh.role };
+          if (fresh) {
+            const roleChanged = fresh.role !== currentProfile.role;
+            currentProfile = { id: fresh.id, username: fresh.username, role: fresh.role };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
+            if (roleChanged && activePage === "admin" && !isAdmin()) navigateTo("matches");
+            if (roleChanged && activePage === "stats" && !canViewStats()) navigateTo("matches");
+          }
         }
       }
       populatePlayerPickers();
@@ -894,16 +965,14 @@
         .select("id,profile_id,username,requested_role,status,created_at,updated_at")
         .order("created_at", { ascending: false })
         .limit(100);
-      if (error) return;
-      if (Array.isArray(data)) cloudRoleRequests = data;
+      if (!error && Array.isArray(data)) cloudRoleRequests = data;
       if (activePage === "admin") renderAdminRoleRequests();
       if (activePage === "matches") renderGuestRoleRequestCard();
     }
 
     async function refreshMatchesFromCloud() {
       const { data, error } = await sb.from(MATCHES_TABLE).select("id,status,payload,updated_at").order("updated_at", { ascending: false }).limit(80);
-      if (error) { toast("Offline or sync failed"); return; }
-      if (Array.isArray(data)) {
+      if (!error && Array.isArray(data)) {
         cloudMatches = data.map((r) => ({
           ...(r.payload || {}),
           id: r.id,
@@ -928,47 +997,26 @@
       return [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     }
 
-    function upsertLocalMatch(m) {
-      const copy = JSON.parse(JSON.stringify(m));
-      const idx = cloudMatches.findIndex((x) => x.id === copy.id);
-      if (idx >= 0) cloudMatches[idx] = copy;
-      else cloudMatches.unshift(copy);
-    }
-
     async function pushMatch(m) {
       if (!isAdmin() || !m?.innings?.length) return;
       m.updatedAt = Date.now();
       m.status = m.matchComplete ? "completed" : (m.status === "upcoming" ? "upcoming" : "live");
-      upsertLocalMatch(m);
-      lastSyncAt = new Date();
-      refreshActivePage();
-
-      const { error } = await sb.from(MATCHES_TABLE).upsert({
+      await sb.from(MATCHES_TABLE).upsert({
         id: m.id,
         status: m.status,
         payload: m,
         updated_at: new Date(m.updatedAt).toISOString()
       }, { onConflict: "id" });
-      if (error) {
-        toast(`Save failed: ${error.message}. Tap Sync Cloud Now.`);
-      }
+      await refreshMatchesFromCloud();
     }
 
     async function removeMatch(id) {
       if (!isAdmin()) return;
-      const prevMatches = [...cloudMatches];
       if (match?.id === id) match = null;
       if (guestMatchId === id) guestMatchId = null;
+      await sb.from(MATCHES_TABLE).delete().eq("id", id);
       cloudMatches = cloudMatches.filter((x) => x.id !== id);
       refreshActivePage();
-
-      const { error } = await sb.from(MATCHES_TABLE).delete().eq("id", id);
-      if (error) {
-        cloudMatches = prevMatches;
-        refreshActivePage();
-        toast(`Delete failed: ${error.message}`);
-        return;
-      }
       toast("Match deleted");
     }
 
@@ -993,18 +1041,18 @@
       toast(copy.matchComplete ? "Match marked completed" : "Match reopened");
     }
 
-    function scheduleTableRefresh(key, fn) {
-      clearTimeout(refreshTimers[key]);
-      refreshTimers[key] = setTimeout(fn, 180);
+    function scheduleCloudRefresh() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { refreshMatchesFromCloud(); loadProfiles(); loadRoleRequests(); }, 150);
     }
 
     function subscribeRealtime() {
       sb.channel("bc-scores-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: MATCHES_TABLE }, () => scheduleTableRefresh("matches", refreshMatchesFromCloud))
-        .on("postgres_changes", { event: "*", schema: "public", table: PROFILES_TABLE }, () => scheduleTableRefresh("profiles", loadProfiles))
-        .on("postgres_changes", { event: "*", schema: "public", table: ROLE_REQUESTS_TABLE }, () => scheduleTableRefresh("requests", loadRoleRequests))
+        .on("postgres_changes", { event: "*", schema: "public", table: MATCHES_TABLE }, scheduleCloudRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: PROFILES_TABLE }, scheduleCloudRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: ROLE_REQUESTS_TABLE }, scheduleCloudRefresh)
         .subscribe();
-      setInterval(() => { if (!document.hidden) refreshMatchesFromCloud(); }, 20000);
+      setInterval(() => { if (!document.hidden) refreshMatchesFromCloud(); }, 15000);
     }
 
     function refreshActivePage() {
@@ -1024,22 +1072,28 @@
       updateNavChrome();
     }
 
-    /* Auth, Accounts & Role Requests */
+    /* Accounts & Role Requests */
     async function submitLoginForm(e) {
       e.preventDefault();
-      const rawInput = document.getElementById("loginUsername").value.trim();
+      const username = document.getElementById("loginUsername").value.trim();
       const password = document.getElementById("loginPassword").value;
       const errEl = document.getElementById("loginError");
       errEl.textContent = "";
 
-      const email = usernameToAuthEmail(rawInput);
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        errEl.textContent = error.message || "Invalid username or password.";
+      await loadProfiles();
+      const user = cloudProfiles.find((p) => norm(p.username) === norm(username));
+      if (!user || !user.password_hash || !user.password_salt) {
+        errEl.textContent = "Invalid username or password.";
         return;
       }
-      await syncCurrentProfileFromAuth(data.session);
-      await Promise.all([loadProfiles(), loadRoleRequests(), refreshMatchesFromCloud()]);
+      const candidateHash = await hashPassword(password, user.password_salt);
+      if (candidateHash !== user.password_hash) {
+        errEl.textContent = "Invalid username or password.";
+        return;
+      }
+      currentProfile = { id: user.id, username: user.username, role: user.role };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
+      await Promise.all([loadRoleRequests(), refreshMatchesFromCloud()]);
       navigateTo("matches");
     }
 
@@ -1058,34 +1112,29 @@
       const errEl = document.getElementById("guestSignupError");
       errEl.textContent = "";
 
-      const email = usernameToAuthEmail(username);
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { username } }
+      await loadProfiles();
+      if (cloudProfiles.some((p) => norm(p.username) === norm(username))) {
+        errEl.textContent = "Username is already taken.";
+        return;
+      }
+      const id = crypto.randomUUID ? crypto.randomUUID() : `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const salt = makeSalt();
+      const passwordHash = await hashPassword(password, salt);
+
+      const { error } = await sb.from(PROFILES_TABLE).insert({
+        id, username, role: "guest", password_salt: salt, password_hash: passwordHash
       });
       if (error) { errEl.textContent = error.message || "Could not create account."; return; }
 
-      const userId = data.user?.id;
-      if (userId && data.session) {
-        const { error: pErr } = await sb.from(PROFILES_TABLE).insert({ id: userId, username, role: "guest" });
-        if (pErr) {
-          errEl.textContent = pErr.code === "23505" ? "Username is already taken." : (pErr.message || "Profile creation failed.");
-          return;
-        }
-        await syncCurrentProfileFromAuth(data.session);
-        closeModal("guestSignupModal");
-        await Promise.all([loadProfiles(), loadRoleRequests()]);
-        navigateTo("matches");
-      } else {
-        closeModal("guestSignupModal");
-        toast("Account created. Turn off email confirmation in Supabase to sign in.");
-        showLoginScreen();
-      }
+      currentProfile = { id, username, role: "guest" };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
+      closeModal("guestSignupModal");
+      navigateTo("matches");
     }
 
     async function requestRoleUpgrade(requestedRole) {
       if (!currentProfile?.id || !isGuestAccount()) return;
+      await loadRoleRequests();
       if (cloudRoleRequests.some((r) => r.profile_id === currentProfile.id && r.status === "pending")) {
         toast("Role request already pending");
         return;
@@ -1105,10 +1154,10 @@
       if (!isAdmin()) return;
       if (decision === "approved") {
         const { error: pErr } = await sb.from(PROFILES_TABLE).update({ role: requestedRole }).eq("id", profileId);
-        if (pErr) { toast(`Could not update role: ${pErr.message}`); return; }
+        if (pErr) { toast("Could not update user role"); return; }
       }
       const { error: rErr } = await sb.from(ROLE_REQUESTS_TABLE).update({ status: decision, updated_at: new Date().toISOString() }).eq("id", requestId);
-      if (rErr) { toast(`Could not update request: ${rErr.message}`); return; }
+      if (rErr) { toast("Could not update request"); return; }
       toast(decision === "approved" ? `Approved ${requestedRole}` : "Declined request");
       await Promise.all([loadProfiles(), loadRoleRequests()]);
     }
@@ -1135,42 +1184,70 @@
       }
     }
 
-    function openAdminCreateAccount() { openModal("adminCreateAccountModal"); }
+    function openAdminCreateAccount() {
+      document.getElementById("adminNewUser").value = "";
+      document.getElementById("adminNewPass").value = "";
+      document.getElementById("adminNewRole").value = "guest";
+      document.getElementById("adminCreateError").textContent = "";
+      openModal("adminCreateAccountModal");
+    }
+
+    async function submitAdminCreateAccount(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const username = document.getElementById("adminNewUser").value.trim();
+      const password = document.getElementById("adminNewPass").value;
+      const role = document.getElementById("adminNewRole").value;
+      const errEl = document.getElementById("adminCreateError");
+      errEl.textContent = "";
+
+      await loadProfiles();
+      if (cloudProfiles.some((p) => norm(p.username) === norm(username))) { errEl.textContent = "Username is already taken."; return; }
+      const id = crypto.randomUUID ? crypto.randomUUID() : `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const salt = makeSalt();
+      const passwordHash = await hashPassword(password, salt);
+
+      const { error } = await sb.from(PROFILES_TABLE).insert({ id, username, role, password_salt: salt, password_hash: passwordHash });
+      if (error) { errEl.textContent = error.message || "Could not create account."; return; }
+
+      closeModal("adminCreateAccountModal");
+      toast(`Created ${username}`);
+      loadProfiles();
+    }
 
     async function changeUserRole(id, newRole) {
       if (!isAdmin()) return;
       const { error } = await sb.from(PROFILES_TABLE).update({ role: newRole }).eq("id", id);
-      if (error) { toast(`Could not update role: ${error.message}`); return; }
+      if (error) { toast("Could not update role"); return; }
       toast("Role updated");
-      await loadProfiles();
+      loadProfiles();
     }
 
     async function deleteUserAccount(id, username) {
       if (!isAdmin() || id === currentProfile?.id) return;
       const { error } = await sb.from(PROFILES_TABLE).delete().eq("id", id);
-      if (error) { toast(`Could not remove profile: ${error.message}`); return; }
+      if (error) { toast("Could not remove account"); return; }
       toast(`Removed ${username}`);
-      await loadProfiles();
+      loadProfiles();
     }
 
-    async function continueAsGuest() {
-      await sb.auth.signOut();
+    function continueAsGuest() {
       currentProfile = null;
+      localStorage.removeItem(SESSION_KEY);
       navigateTo("matches");
     }
 
-    async function signOutToLogin() {
-      await sb.auth.signOut();
+    function signOutToLogin() {
       currentProfile = null;
+      localStorage.removeItem(SESSION_KEY);
       guestMatchId = null;
       match = null;
       showLoginScreen();
     }
 
     function clearLocalSession() {
-      Object.keys(sessionStorage).forEach((k) => { if (k.startsWith("bc_undo_")) sessionStorage.removeItem(k); });
-      undoStack = [];
-      toast("Local undo cache cleared");
+      localStorage.removeItem(SESSION_KEY);
+      toast("Local cache cleared");
     }
 
     function exportMatchesJson() {
@@ -1204,14 +1281,14 @@
       const el = document.getElementById("adminRoleRequestsList");
       if (!pending.length) { el.innerHTML = `<div class="muted">No pending role requests.</div>`; return; }
       el.innerHTML = pending.map((r) => `
-        <div class="account-row" data-req-id="${esc(r.id)}" data-profile-id="${esc(r.profile_id)}" data-role="${esc(r.requested_role)}">
+        <div class="account-row">
           <div class="account-meta">
             <div class="account-name">${esc(r.username)}</div>
             <div class="account-role">Wants: <strong>${esc(r.requested_role)}</strong></div>
           </div>
           <div class="account-controls">
-            <button type="button" class="btn sm primary" data-action="approve">Approve</button>
-            <button type="button" class="btn sm danger" data-action="decline">Decline</button>
+            <button type="button" class="btn sm primary" onclick="resolveRoleRequest('${esc(r.id)}','${esc(r.profile_id)}','${esc(r.requested_role)}','approved')">Approve</button>
+            <button type="button" class="btn sm danger" onclick="resolveRoleRequest('${esc(r.id)}','${esc(r.profile_id)}','${esc(r.requested_role)}','declined')">Decline</button>
           </div>
         </div>`).join("");
     }
@@ -1222,18 +1299,18 @@
       el.innerHTML = cloudProfiles.map((p) => {
         const isSelf = p.id === currentProfile?.id;
         return `
-          <div class="account-row" data-profile-id="${esc(p.id)}" data-username="${esc(p.username)}">
+          <div class="account-row">
             <div class="account-meta">
               <div class="account-name">${esc(p.username)}${isSelf ? " (You)" : ""}</div>
               <div class="account-role">${esc(p.role)}</div>
             </div>
             <div class="account-controls">
-              <select data-role-select ${isSelf ? "disabled" : ""}>
+              <select onchange="changeUserRole('${esc(p.id)}', this.value)" ${isSelf ? "disabled" : ""}>
                 <option value="guest" ${p.role === "guest" ? "selected" : ""}>Guest</option>
                 <option value="player" ${p.role === "player" ? "selected" : ""}>Player</option>
                 <option value="admin" ${p.role === "admin" ? "selected" : ""}>Admin</option>
               </select>
-              ${isSelf ? "" : `<button type="button" class="btn sm danger" data-action="remove-user">Remove</button>`}
+              ${isSelf ? "" : `<button type="button" class="btn sm danger" onclick="deleteUserAccount('${esc(p.id)}','${esc(p.username)}')">Remove</button>`}
             </div>
           </div>`;
       }).join("");
@@ -1247,53 +1324,21 @@
         const st = matchStatus(m);
         const title = m.rules?.singleInnings ? `${m.venue || "Backyard"} (${m.format})` : `${m.teams[0]} vs ${m.teams[1]}`;
         return `
-          <div class="match-row" data-match-id="${esc(m.id)}">
+          <div class="match-row">
             <div>
               <div class="match-row-title">${esc(title)}</div>
               <div class="match-row-sub">${esc(st.toUpperCase())} · ${esc(m.id)}</div>
             </div>
             <div class="row-actions">
-              <button type="button" class="btn sm" data-action="score">Score</button>
-              <button type="button" class="btn sm" data-action="toggle">${st === "completed" ? "Reopen" : "Complete"}</button>
-              <button type="button" class="btn sm danger" data-action="delete">Delete</button>
+              <button type="button" class="btn sm" onclick="openAdminMatch('${esc(m.id)}')">Score</button>
+              <button type="button" class="btn sm" onclick="toggleMatchStatus('${esc(m.id)}')">${st === "completed" ? "Reopen" : "Complete"}</button>
+              <button type="button" class="btn sm danger" onclick="removeMatch('${esc(m.id)}')">Delete</button>
             </div>
           </div>`;
       }).join("");
     }
 
-    /* Delegated Admin Listeners */
-    document.getElementById("adminRoleRequestsList").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action]");
-      const row = e.target.closest("[data-req-id]");
-      if (!btn || !row) return;
-      resolveRoleRequest(row.dataset.reqId, row.dataset.profileId, row.dataset.role, btn.dataset.action === "approve" ? "approved" : "declined");
-    });
-
-    document.getElementById("adminAccountsList").addEventListener("change", (e) => {
-      const sel = e.target.closest("select[data-role-select]");
-      const row = e.target.closest("[data-profile-id]");
-      if (!sel || !row) return;
-      changeUserRole(row.dataset.profileId, sel.value);
-    });
-
-    document.getElementById("adminAccountsList").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action='remove-user']");
-      const row = e.target.closest("[data-profile-id]");
-      if (!btn || !row) return;
-      deleteUserAccount(row.dataset.profileId, row.dataset.username);
-    });
-
-    document.getElementById("adminMatchControlsList").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action]");
-      const row = e.target.closest("[data-match-id]");
-      if (!btn || !row) return;
-      const id = row.dataset.matchId;
-      if (btn.dataset.action === "score") openAdminMatch(id);
-      else if (btn.dataset.action === "toggle") toggleMatchStatus(id);
-      else if (btn.dataset.action === "delete") removeMatch(id);
-    });
-
-    /* Player Stats */
+    /* Player Stats Page */
     function populateStatsPlayerPicker() {
       const wrap = document.getElementById("statsPlayerPickerWrap");
       const sel = document.getElementById("statsPlayerSelect");
@@ -1309,19 +1354,11 @@
     }
 
     function isPlayerEligibleForMatch(m, playerNameLower) {
-      const changedSet = new Set((m.lineupChangedPlayers || []).map(norm));
-      if (changedSet.has(playerNameLower)) return false;
+      if (m.lineupChanged) return false;
       const roster = Array.isArray(m.eligiblePlayers)
         ? m.eligiblePlayers
         : [...(m.players?.[0] || []), ...(m.players?.[1] || [])];
       return roster.some((p) => norm(p) === playerNameLower);
-    }
-
-    function isSamePlayerName(statName, targetLower) {
-      const n = norm(statName);
-      if (n === targetLower) return true;
-      const matchSuffix = n.match(/^(.+?)\s*\(\d+\)$/);
-      return matchSuffix ? matchSuffix[1] === targetLower : false;
     }
 
     function renderStatsPage() {
@@ -1341,7 +1378,7 @@
         if (!isPlayerEligibleForMatch(m, me)) return;
         let played = false, mRuns = 0, mBalls = 0, mWkts = 0, mTeamIdx = null, mInn = null;
         m.innings.forEach((inn) => {
-          inn.battingStats.filter((b) => isSamePlayerName(b.name, me)).forEach((b) => {
+          inn.battingStats.filter((b) => norm(b.name) === me || norm(b.name).startsWith(me + " (")).forEach((b) => {
             if (b.hasBatted) {
               played = true; mTeamIdx = inn.teamIndex; mInn = inn;
               totalRuns += b.runs; totalBalls += b.balls; mRuns += b.runs; mBalls += b.balls;
@@ -1393,7 +1430,7 @@
       if (latestTeamGame) {
         teamCard.style.display = "block";
         const rows = latestTeamGame.inn.battingStats.filter((b) => b.hasBatted).map((b) => {
-          const isMe = isSamePlayerName(b.name, me);
+          const isMe = norm(b.name) === me || norm(b.name).startsWith(me + " (");
           const bsr = b.balls ? ((b.runs / b.balls) * 100).toFixed(0) : "0";
           return `<tr class="${isMe ? "highlight-row" : ""}"><td><strong>${esc(b.name)}</strong>${isMe ? " (Selected)" : ""}</td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${bsr}</td><td class="num">${b.fours}/${b.sixes}</td></tr>`;
         }).join("");
@@ -1459,19 +1496,15 @@
       s.options[1].text = document.getElementById("nameB").value.trim() || "Team B";
     }
 
-    function parseList(raw, fb, isBackyard = false) {
-      const all = raw.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-      if (isBackyard && all.length > 11) {
-        toast(`Backyard caps squads at 11 (${all.length - 11} extra ignored)`);
-      }
-      const arr = all.slice(0, 11);
+    const parseList = (raw, fb) => {
+      const arr = raw.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 11);
       return arr.length >= 2 ? arr : [arr[0] || `${fb} 1`, `${fb} 2`];
-    }
+    };
 
     function createBatter(name, id) { return { id: id || name, name, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: true }; }
     function ensureBowler(inn, name) {
       let b = inn.bowlingStats.find((x) => x.name === name);
-      if (!b) { b = { id: `b_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0, overRuns: 0, overBalls: 0 }; inn.bowlingStats.push(b); }
+      if (!b) { b = { id: `b_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0, overRuns: 0 }; inn.bowlingStats.push(b); }
       return b;
     }
 
@@ -1491,14 +1524,13 @@
         ? [createBatter(match.players[teamIdx][0], "c0"), createBatter(match.players[teamIdx][1] || match.players[teamIdx][0], "c1")]
         : buildBattingSlots(match.players[teamIdx], match.players[bowlIdx]);
       if (!useRotation) { battingStats[0].hasBatted = true; if (battingStats[1]) battingStats[1].hasBatted = true; }
-      const bowlingStats = match.players[bowlIdx].map((name, i) => ({ id: `b_${i}_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0, overRuns: 0, overBalls: 0 }));
+      const bowlingStats = match.players[bowlIdx].map((name, i) => ({ id: `b_${i}_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0, overRuns: 0 }));
       return {
         teamIndex: teamIdx, bowlingTeamIndex: bowlIdx, inningsNumber: innNum, useRotation,
         runs: 0, wickets: 0, legalBalls: 0, partnershipRuns: 0, partnershipBalls: 0,
         extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
-        strikerIdx: 0, nonStrikerIdx: battingStats.length > 1 ? 1 : 0, bowlerIdx: 0,
-        fieldQueue: [...match.players[bowlIdx]], battingStats, bowlingStats, ballLog: [],
-        overRunsLog: [],
+        strikerIdx: 0, nonStrikerIdx: battingStats.length > 1 ? 1 : 0, bowlerIdx: 0, keeperIdx: match.players[bowlIdx].length > 1 ? 1 : 0,
+        fieldQueue: [...match.players[bowlIdx]], outOrderQueue: [], battingStats, bowlingStats, fow: [], ballLog: [],
         target, ended: false, endReason: null
       };
     }
@@ -1513,24 +1545,27 @@
         const rot = Number(document.getElementById("backyardRotations").value);
         rules.rotations = Number.isFinite(rot) && rot > 0 ? Math.floor(rot) : null;
       }
-      const pA = parseList(document.getElementById("playersA").value, nameA, isBy);
-      const pB = parseList(document.getElementById("playersB").value, nameB, isBy);
+      const pA = parseList(document.getElementById("playersA").value, nameA);
+      const pB = parseList(document.getElementById("playersB").value, nameB);
       const first = isBy ? 0 : Number(document.getElementById("battingFirst").value);
 
       match = {
         id: "m_" + Date.now(), status: initialStatus, venue: isBy ? "Backyard" : "Match", format: selectedFormat, rules,
         teams: [nameA, nameB], players: [pA, pB],
         eligiblePlayers: [...new Set([...pA, ...pB])],
-        lineupChangedPlayers: [],
+        lineupChanged: false,
         innings: [], currentIndex: 0, matchComplete: false, resultText: "", updatedAt: Date.now()
       };
       match.innings.push(createInnings(first, first === 0 ? 1 : 0, 1, null, rules));
       undoStack = [];
-      saveUndoStack(match.id);
       pushMatch(match);
 
-      if (initialStatus === "upcoming") { navigateTo("matches"); toast("Saved to Upcoming"); }
-      else openAdminMatch(match.id);
+      if (initialStatus === "upcoming") {
+        navigateTo("matches");
+        toast("Saved to Upcoming");
+      } else {
+        openAdminMatch(match.id);
+      }
     }
 
     function latestTeamScore(m, teamIdx) {
@@ -1623,15 +1658,15 @@
         const badge = st === "completed" ? `<span class="badge-final">Final</span>` : st === "upcoming" ? `<span class="badge-upcoming">Upcoming</span>` : `<span class="badge-live"><span class="pulse"></span>Live</span>`;
         const foot = st === "completed" ? m.resultText : st === "upcoming" ? "Scheduled" : (cur.target !== null ? `${m.teams[cur.teamIndex]} need ${Math.max(0, cur.target - cur.runs)}` : `${m.format} · In progress`);
         const adminActions = isAdmin()
-          ? `<div class="row-actions" style="margin-top:10px;" data-stop-nav="1">
+          ? `<div class="row-actions" style="margin-top:10px;" onclick="event.stopPropagation()">
               ${st === "upcoming"
-                ? `<button type="button" class="btn sm primary" data-feed-action="start">Start</button>`
-                : `<button type="button" class="btn sm" data-feed-action="score">Score</button>`}
-              <button type="button" class="btn sm danger" data-feed-action="delete">Delete</button>
+                ? `<button type="button" class="btn sm primary" onclick="startUpcomingMatch('${esc(m.id)}')">Start</button>`
+                : `<button type="button" class="btn sm" onclick="openAdminMatch('${esc(m.id)}')">Score</button>`}
+              <button type="button" class="btn sm danger" onclick="removeMatch('${esc(m.id)}')">Delete</button>
             </div>`
           : "";
         return `
-          <div class="feed-card" data-feed-match-id="${esc(m.id)}">
+          <div class="feed-card" onclick="openGuestMatch('${esc(m.id)}')">
             <div class="feed-top">${badge}<span class="muted">${esc(m.format)}</span></div>
             ${rowsHtml}
             <div class="feed-bottom">${esc(foot)}</div>
@@ -1639,21 +1674,6 @@
           </div>`;
       }).join("");
     }
-
-    document.getElementById("guestFeedList").addEventListener("click", (e) => {
-      const actionBtn = e.target.closest("button[data-feed-action]");
-      const card = e.target.closest("[data-feed-match-id]");
-      if (!card) return;
-      const id = card.dataset.feedMatchId;
-      if (actionBtn) {
-        e.stopPropagation();
-        if (actionBtn.dataset.feedAction === "start") startUpcomingMatch(id);
-        else if (actionBtn.dataset.feedAction === "score") openAdminMatch(id);
-        else if (actionBtn.dataset.feedAction === "delete") removeMatch(id);
-        return;
-      }
-      openGuestMatch(id);
-    });
 
     function startUpcomingMatch(id) {
       const found = allMatches().find((m) => m.id === id);
@@ -1712,9 +1732,9 @@
       if (!Array.isArray(match.eligiblePlayers)) {
         match.eligiblePlayers = [...new Set([...(match.players?.[0] || []), ...(match.players?.[1] || [])])];
       }
-      if (!Array.isArray(match.lineupChangedPlayers)) match.lineupChangedPlayers = [];
+      if (typeof match.lineupChanged !== "boolean") match.lineupChanged = false;
       selectedFormat = match.format || "T20";
-      undoStack = loadUndoStack(match.id);
+      undoStack = [];
       ["loginScreen", "matchesPage", "statsPage", "adminPage", "setupScreen"].forEach((s) => { document.getElementById(s).style.display = "none"; });
       document.getElementById("matchScreen").style.display = "block";
       switchTab("scorer");
@@ -1723,7 +1743,9 @@
     }
 
     /* Backyard Controls */
-    function isBackyardMatch() { return Boolean(match?.rules?.singleInnings); }
+    function isBackyardMatch() {
+      return Boolean(match?.rules?.singleInnings);
+    }
 
     function endBackyardMatch() {
       if (!isAdmin() || !isBackyardMatch()) return;
@@ -1785,46 +1807,37 @@
       if (!cur) return;
       const prevBat = match.players?.[0] || [];
       const prevBowl = match.players?.[1] || [];
-      const nextBat = parseList(document.getElementById("editBattingLineup").value, "Batting Lineup", true);
-      const nextBowl = parseList(document.getElementById("editFieldingLineup").value, "Fielding Lineup", true);
+      const nextBat = parseList(document.getElementById("editBattingLineup").value, "Batting Lineup");
+      const nextBowl = parseList(document.getElementById("editFieldingLineup").value, "Fielding Lineup");
 
-      const changedNames = new Set((match.lineupChangedPlayers || []).map(norm));
-      const prevSet = new Set([...prevBat, ...prevBowl].map(norm));
-      const nextSet = new Set([...nextBat, ...nextBowl].map(norm));
-      [...prevSet].forEach((n) => { if (!nextSet.has(n)) changedNames.add(n); });
-      [...nextSet].forEach((n) => { if (!prevSet.has(n)) changedNames.add(n); });
+      const changed =
+        prevBat.length !== nextBat.length ||
+        prevBowl.length !== nextBowl.length ||
+        prevBat.some((n, i) => norm(n) !== norm(nextBat[i])) ||
+        prevBowl.some((n, i) => norm(n) !== norm(nextBowl[i]));
 
       pushUndo();
       match.players = [nextBat, nextBowl];
-      match.lineupChangedPlayers = [...changedNames];
+      if (changed) match.lineupChanged = true;
 
       nextBowl.forEach((name) => ensureBowler(cur, name));
       cur.fieldQueue = [...nextBowl];
       if (cur.bowlerIdx >= cur.bowlingStats.length) cur.bowlerIdx = 0;
+      if (cur.keeperIdx >= cur.bowlingStats.length) cur.keeperIdx = cur.bowlingStats.length > 1 ? 1 : 0;
 
       closeModal("backyardLineupsModal");
       updateUI(true);
-      toast(changedNames.size ? "Lineups updated" : "Lineups unchanged");
+      toast(changed ? "Lineups updated" : "Lineups unchanged");
     }
 
     /* Scoring Engine */
-    function pushUndo() {
-      undoStack.push(JSON.stringify(match));
-      if (undoStack.length > 140) undoStack.shift();
-      saveUndoStack(match.id);
-    }
-    function undoLast() {
-      if (!isAdmin() || !undoStack.length) return;
-      match = JSON.parse(undoStack.pop());
-      saveUndoStack(match.id);
-      updateUI(true);
-      toast("Undid");
-    }
+    function pushUndo() { undoStack.push(JSON.stringify(match)); if (undoStack.length > 140) undoStack.shift(); }
+    function undoLast() { if (!isAdmin() || !undoStack.length) return; match = JSON.parse(undoStack.pop()); updateUI(true); toast("Undid"); }
 
     function swapStrike() {
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex];
-      if (!cur || cur.ended || match.matchComplete || cur.battingStats.length < 2) return;
+      if (!cur || cur.ended || match.matchComplete) return;
       [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
       updateUI(true);
     }
@@ -1840,64 +1853,30 @@
       if (!cur || cur.ended || match.matchComplete) return;
       pushUndo();
       const bat = cur.battingStats[cur.strikerIdx], bowl = cur.bowlingStats[cur.bowlerIdx];
-      const overIdx = Math.floor(cur.legalBalls / 6);
-      cur.overRunsLog[overIdx] = (cur.overRunsLog[overIdx] || 0) + runValue;
-
       cur.ballLog.push({ totalRuns: runValue, isWicket, isLegal, type, label, batter: bat.name, bowler: bowl.name });
-      cur.runs += runValue;
-      cur.partnershipRuns += runValue;
-
+      cur.runs += runValue; cur.partnershipRuns += runValue;
       if (type === "run") {
-        bat.runs += runValue;
-        bat.balls += 1;
-        if (runValue === 4) bat.fours += 1;
-        if (runValue === 6) bat.sixes += 1;
-        bowl.runs += runValue;
-        bowl.overRuns += runValue;
-        cur.legalBalls += 1;
-        bowl.legalBalls += 1;
-        bowl.overBalls += 1;
-        cur.partnershipBalls += 1;
-      } else if (type === "wide") {
-        cur.extras.wide += runValue;
-        bowl.runs += runValue;
-        bowl.overRuns += runValue;
-      } else if (type === "noball") {
-        const penalty = 1;
-        const batRuns = Math.max(0, runValue - penalty);
-        cur.extras.noball += penalty;
-        bat.runs += batRuns;
-        bat.balls += 1;
-        if (batRuns === 4) bat.fours += 1;
-        if (batRuns === 6) bat.sixes += 1;
-        bowl.runs += runValue;
-        bowl.overRuns += runValue;
+        bat.runs += runValue; bat.balls += 1; if (runValue === 4) bat.fours += 1; if (runValue === 6) bat.sixes += 1;
+        bowl.runs += runValue; bowl.overRuns += runValue; cur.legalBalls += 1; bowl.legalBalls += 1; cur.partnershipBalls += 1;
+      } else if (type === "wide" || type === "noball") {
+        cur.extras[type] += runValue; bowl.runs += runValue; bowl.overRuns += runValue;
+        if (type === "noball") { bat.balls += 1; if (runValue > 1) { const br = runValue - 1; bat.runs += br; if (br === 4) bat.fours += 1; if (br === 6) bat.sixes += 1; } }
       } else {
-        cur.extras[type] += runValue;
-        bat.balls += 1;
-        cur.legalBalls += 1;
-        bowl.legalBalls += 1;
-        bowl.overBalls += 1;
-        cur.partnershipBalls += 1;
+        cur.extras[type] += runValue; bat.balls += 1; cur.legalBalls += 1; bowl.legalBalls += 1; cur.partnershipBalls += 1;
       }
-
-      if (cur.battingStats.length >= 2 && shouldSwapEnds(type, runValue)) {
-        [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
-      }
-      if (isLegal) endOverIfNeeded(cur, overIdx);
+      if (shouldSwapEnds(type, runValue)) [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
+      if (isLegal) endOverIfNeeded(cur);
       progressMatch();
       updateUI(true);
     }
 
-    function endOverIfNeeded(cur, overIdx) {
+    function endOverIfNeeded(cur) {
       if (cur.legalBalls > 0 && cur.legalBalls % 6 === 0) {
         const bowl = cur.bowlingStats[cur.bowlerIdx];
-        const totalOverRuns = cur.overRunsLog[overIdx] ?? bowl.overRuns;
-        if (totalOverRuns === 0 && bowl.overBalls >= 6) bowl.maidens += 1;
-        cur.bowlingStats.forEach((b) => { b.overRuns = 0; b.overBalls = 0; });
-        if (cur.battingStats.length >= 2) {
-          [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
-        }
+        if (bowl.overRuns === 0) bowl.maidens += 1;
+        bowl.overRuns = 0;
+        [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
+        [cur.bowlerIdx, cur.keeperIdx] = [cur.keeperIdx, cur.bowlerIdx];
       }
     }
 
@@ -1916,7 +1895,7 @@
       cfg.opts.forEach((n) => {
         const b = document.createElement("button");
         b.className = "modal-key";
-        b.textContent = type === "noball" ? `${n - 1}b + 1nb` : `${n}${cfg.suffix}`;
+        b.textContent = `${n}${cfg.suffix}`;
         b.onclick = () => { recordBall(n, false, type, `${n}${cfg.suffix}`, cfg.legal); closeModal("extraModal"); };
         g.appendChild(b);
       });
@@ -1936,13 +1915,8 @@
       const cur = match?.innings?.[match.currentIndex];
       if (!cur) return;
       const i = Number(document.getElementById("bowlerSelect").value);
-      if (i !== cur.bowlerIdx) {
-        cur.bowlerIdx = i;
-        cur.bowlingStats[i].overRuns = 0;
-        cur.bowlingStats[i].overBalls = 0;
-      }
-      closeModal("bowlerModal");
-      updateUI(true);
+      if (i !== cur.bowlerIdx) { cur.bowlerIdx = i; cur.bowlingStats[i].overRuns = 0; }
+      closeModal("bowlerModal"); updateUI(true);
     }
 
     function openWicketModal() {
@@ -1950,8 +1924,7 @@
       const cur = match?.innings?.[match.currentIndex];
       if (!cur || cur.ended || match.matchComplete) return;
       document.getElementById("wktDelType").value = "legal";
-      const creaseIdxs = cur.battingStats.length >= 2 ? [cur.strikerIdx, cur.nonStrikerIdx] : [cur.strikerIdx];
-      document.getElementById("wktBatter").innerHTML = creaseIdxs.map((i) => `<option value="${i}">${esc(cur.battingStats[i]?.name || "")}</option>`).join("");
+      document.getElementById("wktBatter").innerHTML = [cur.strikerIdx, cur.nonStrikerIdx].map((i) => `<option value="${i}">${esc(cur.battingStats[i]?.name || "")}</option>`).join("");
       document.getElementById("wktFielder").innerHTML = `<option value="">— None —</option>` + cur.bowlingStats.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join("");
       const next = document.getElementById("wktNext");
       if (cur.useRotation) next.innerHTML = `<option value="__Q__">${esc(cur.fieldQueue[0] || "Next")}</option>`;
@@ -1973,21 +1946,18 @@
     function applyWicket(cur, outIdx, type, fielder, isSixOut, delType) {
       const bat = cur.battingStats[outIdx], bowl = cur.bowlingStats[cur.bowlerIdx];
       const legal = delType === "legal", pen = legal ? 0 : 1;
-      const overIdx = Math.floor(cur.legalBalls / 6);
-      cur.overRunsLog[overIdx] = (cur.overRunsLog[overIdx] || 0) + (isSixOut ? 6 : pen);
-
       bat.out = true;
       if (legal || delType === "noball") bat.balls += 1;
       if (isSixOut) { bat.runs += 6; bat.sixes += 1; bowl.runs += 6; bowl.overRuns += 6; cur.runs += 6; cur.partnershipRuns += 6; }
       else if (pen) { cur.runs += pen; cur.partnershipRuns += pen; bowl.runs += pen; bowl.overRuns += pen; cur.extras[delType] += pen; }
       bat.dismissal = isSixOut ? `6 & out b ${bowl.name}` : type === "Bowled" ? `b ${bowl.name}` : type === "Caught" ? `${fielder ? "c " + fielder + " " : ""}b ${bowl.name}` : type === "Run Out" ? `run out${fielder ? " (" + fielder + ")" : ""}` : `${type.toLowerCase()} b ${bowl.name}`;
       if (legal && type !== "Run Out" && type !== "Retired") bowl.wickets += 1;
-      if (legal) { bowl.legalBalls += 1; bowl.overBalls += 1; cur.legalBalls += 1; cur.partnershipBalls += 1; }
+      if (legal) { bowl.legalBalls += 1; cur.legalBalls += 1; cur.partnershipBalls += 1; }
       cur.wickets += 1;
       cur.ballLog.push({ totalRuns: isSixOut ? 6 : pen, isWicket: true, isLegal: legal, type: isSixOut ? "sixout" : "wicket", label: isSixOut ? "6W" : (legal ? "W" : `W+${delType === "noball" ? "nb" : "w"}`), bowler: bowl.name, batter: bat.name });
-
       if (cur.useRotation) {
         const inc = cur.fieldQueue.shift() || bat.name;
+        cur.outOrderQueue.push(bat.name);
         cur.fieldQueue = [...cur.fieldQueue.filter((n) => n !== bat.name), bat.name];
         cur.battingStats.push(createBatter(inc, `c_${cur.legalBalls}_${inc}`));
         const ni = cur.battingStats.length - 1;
@@ -1995,14 +1965,10 @@
         cur.bowlerIdx = cur.bowlingStats.indexOf(ensureBowler(cur, cur.fieldQueue[0] || bowl.name));
       } else {
         const ni = Number(document.getElementById("wktNext").value);
-        if (ni >= 0) {
-          cur.battingStats[ni].hasBatted = true;
-          if (outIdx === cur.strikerIdx) cur.strikerIdx = ni;
-          else if (outIdx === cur.nonStrikerIdx) cur.nonStrikerIdx = ni;
-        }
+        if (ni >= 0) { cur.battingStats[ni].hasBatted = true; if (outIdx === cur.strikerIdx) cur.strikerIdx = ni; else cur.nonStrikerIdx = ni; }
       }
       cur.partnershipRuns = 0; cur.partnershipBalls = 0;
-      if (legal) endOverIfNeeded(cur, overIdx);
+      if (legal) endOverIfNeeded(cur);
       progressMatch();
     }
 
@@ -2013,28 +1979,21 @@
       pushUndo();
       const t = document.getElementById("wktType").value;
       applyWicket(cur, Number(document.getElementById("wktBatter").value), t, document.getElementById("wktFielder").value, t === "Six and Out", document.getElementById("wktDelType").value);
-      closeModal("wicketModal");
-      updateUI(true);
+      closeModal("wicketModal"); updateUI(true);
     }
 
     function recordSixAndOut() {
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex];
       if (!cur || cur.ended || match.matchComplete || !match.rules.sixAndOut) return;
-      pushUndo();
-      applyWicket(cur, cur.strikerIdx, "Six and Out", "", true, "legal");
-      updateUI(true);
+      pushUndo(); applyWicket(cur, cur.strikerIdx, "Six and Out", "", true, "legal"); updateUI(true);
     }
 
     function declareInnings() {
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex];
       if (!cur || cur.ended || !match.rules.isTest) return;
-      pushUndo();
-      cur.ended = true;
-      cur.endReason = "Declared";
-      progressMatch();
-      updateUI(true);
+      pushUndo(); cur.ended = true; cur.endReason = "Declared"; progressMatch(); updateUI(true);
     }
 
     function nextPlan() {
@@ -2111,7 +2070,7 @@
       const inn = syncSelect("historyInnSelect"), el = document.getElementById("historyList");
       if (!inn.ballLog.length) { el.innerHTML = `<div class="muted">No deliveries yet.</div>`; return; }
       const overs = groupOvers(inn.ballLog);
-      const cards = [];
+      el.innerHTML = "";
       for (let i = overs.length - 1; i >= 0; i--) {
         const balls = overs[i];
         const runs = balls.reduce((s, b) => s + b.totalRuns, 0);
@@ -2123,9 +2082,8 @@
           bnds ? `<span class="mini-tag b">${bnds} Bnd</span>` : "",
           exs ? `<span class="mini-tag x">${exs} Ext</span>` : ""
         ].filter(Boolean).join("");
-        cards.push(`<div class="over-card"><div class="over-top"><span>Over ${i + 1} · ${runs} runs</span><div class="over-summary-tags">${tags || `<span class="mini-tag">Quiet</span>`}</div></div><div class="balls-strip">${balls.map(ballBadge).join("")}</div></div>`);
+        el.innerHTML += `<div class="over-card"><div class="over-top"><span>Over ${i + 1} · ${runs} runs</span><div class="over-summary-tags">${tags || `<span class="mini-tag">Quiet</span>`}</div></div><div class="balls-strip">${balls.map(ballBadge).join("")}</div></div>`;
       }
-      el.innerHTML = cards.join("");
     }
 
     function scorecardHtml(inn) {
@@ -2188,16 +2146,15 @@
 
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshMatchesFromCloud(); });
 
-    sb.auth.onAuthStateChange(async (_event, session) => {
-      await syncCurrentProfileFromAuth(session);
-      refreshActivePage();
-    });
-
     (async () => {
       subscribeRealtime();
-      const { data: { session } } = await sb.auth.getSession();
-      await syncCurrentProfileFromAuth(session);
       await Promise.all([refreshMatchesFromCloud(), loadProfiles(), loadRoleRequests()]);
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved?.id && cloudProfiles.some((p) => p.id === saved.id)) {
+          currentProfile = saved;
+        }
+      } catch (_) {}
       navigateTo("matches");
     })();
   </script>
