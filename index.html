@@ -323,13 +323,13 @@
         <div class="login-head">
           <div class="eyebrow">Live Match Centre</div>
           <h2>Sign In</h2>
-          <p>Enter your email (or username) and password to continue.</p>
+          <p>Enter your username and password to continue.</p>
         </div>
 
         <form class="login-fields" onsubmit="submitLoginForm(event)">
           <div>
-            <label class="lbl" for="loginUsername">Email or Username</label>
-            <input type="text" id="loginUsername" autocomplete="username" placeholder="you@example.com or username" required />
+            <label class="lbl" for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="Username" required />
           </div>
           <div>
             <label class="lbl" for="loginPassword">Password</label>
@@ -443,7 +443,7 @@
           <div class="card" style="margin-bottom:0;">
             <div class="section-head">
               <div class="eyebrow">Accounts</div>
-              <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Invite / Info</button>
+              <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Info</button>
             </div>
             <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
           </div>
@@ -616,18 +616,14 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Account Signup Modal -->
+  <!-- Account Signup Modal (no email box; hidden alias used for Supabase Auth) -->
   <div class="backdrop" id="guestSignupModal" onclick="if(event.target===this) closeModal('guestSignupModal')">
     <form class="modal" onsubmit="submitAccountSignup(event)">
       <h3>Create Account</h3>
-      <p>New accounts start as Guest using Supabase Auth. You can request Player or Admin after signing in.</p>
+      <p>New accounts start as Guest. You can request Player or Admin after signing in.</p>
       <div style="margin-bottom:10px;">
         <label class="lbl" for="guestNewUser">Username</label>
         <input type="text" id="guestNewUser" autocomplete="username" required />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="lbl" for="guestNewEmail">Email</label>
-        <input type="email" id="guestNewEmail" autocomplete="email" required />
       </div>
       <div>
         <label class="lbl" for="guestNewPass">Password</label>
@@ -645,7 +641,7 @@
   <div class="backdrop" id="adminCreateAccountModal" onclick="if(event.target===this) closeModal('adminCreateAccountModal')">
     <div class="modal">
       <h3>Account Management</h3>
-      <p>With Supabase Auth enabled, new users sign up via Create Account (starting as Guest). Approve pending Role Requests on the left to promote them to Player or Admin.</p>
+      <p>New users sign up via Create Account (starting as Guest). Approve pending Role Requests on the left to promote them to Player or Admin.</p>
       <div class="modal-actions" style="grid-template-columns:1fr;">
         <button type="button" class="btn primary square" onclick="closeModal('adminCreateAccountModal')">Got It</button>
       </div>
@@ -780,6 +776,7 @@
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const fmtOv = (b) => `${Math.floor(b / 6)}.${b % 6}`;
     const norm = (v) => String(v ?? "").trim().toLowerCase();
+    const usernameToAuthEmail = (username) => `${norm(username).replace(/[^a-z0-9._-]/g, "") || "user"}@backyard.local`;
 
     function isAdmin() { return currentProfile?.role === "admin"; }
     function isPlayer() { return currentProfile?.role === "player"; }
@@ -803,8 +800,7 @@
     function undoStorageKey(matchId) { return `bc_undo_${matchId}`; }
     function loadUndoStack(matchId) {
       try {
-        const raw = sessionStorage.getItem(undoStorageKey(matchId));
-        const arr = JSON.parse(raw || "[]");
+        const arr = JSON.parse(sessionStorage.getItem(undoStorageKey(matchId)) || "[]");
         return Array.isArray(arr) ? arr.slice(-140) : [];
       } catch (_) { return []; }
     }
@@ -1036,10 +1032,10 @@
       const errEl = document.getElementById("loginError");
       errEl.textContent = "";
 
-      const email = rawInput.includes("@") ? rawInput : `${norm(rawInput)}@backyard.local`;
+      const email = usernameToAuthEmail(rawInput);
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
-        errEl.textContent = error.message || "Invalid email/username or password.";
+        errEl.textContent = error.message || "Invalid username or password.";
         return;
       }
       await syncCurrentProfileFromAuth(data.session);
@@ -1049,7 +1045,6 @@
 
     function openAccountSignup() {
       document.getElementById("guestNewUser").value = "";
-      document.getElementById("guestNewEmail").value = "";
       document.getElementById("guestNewPass").value = "";
       document.getElementById("guestSignupError").textContent = "";
       openModal("guestSignupModal");
@@ -1059,11 +1054,11 @@
     async function submitAccountSignup(e) {
       e.preventDefault();
       const username = document.getElementById("guestNewUser").value.trim();
-      const email = document.getElementById("guestNewEmail").value.trim();
       const password = document.getElementById("guestNewPass").value;
       const errEl = document.getElementById("guestSignupError");
       errEl.textContent = "";
 
+      const email = usernameToAuthEmail(username);
       const { data, error } = await sb.auth.signUp({
         email,
         password,
@@ -1084,7 +1079,7 @@
         navigateTo("matches");
       } else {
         closeModal("guestSignupModal");
-        toast("Check your email to confirm your account, then sign in.");
+        toast("Account created. Turn off email confirmation in Supabase to sign in.");
         showLoginScreen();
       }
     }
