@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#14532d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Backyard Cricket" />
-  <!-- For iOS Home Screen: place a 180x180 apple-touch-icon.png next to index.html if Safari still shows blank/green -->
+  <!-- Place a 180x180 apple-touch-icon.png next to index.html so iOS Add to Home Screen always shows the green cricket icon -->
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314532d'/%3E%3Cstop offset='100%25' stop-color='%2315803d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='122' text-anchor='middle' font-size='96'%3E%F0%9F%8F%8F%3C/text%3E%3C/svg%3E" />
@@ -23,7 +23,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
 
-        // Draw crisp vector cricket bat + ball so iOS always has a visible mark
         ctx.save();
         ctx.translate(92, 92);
         ctx.rotate(-0.62);
@@ -40,7 +39,6 @@
         ctx.arc(124, 118, 18, 0, Math.PI * 2);
         ctx.fill();
 
-        // Attempt emoji on top (works on desktop/some builds)
         ctx.font = "92px 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -94,12 +92,12 @@
 
     .shell { max-width: 1120px; margin: 0 auto; }
 
-    /* Header — fixed for mobile overlap and wrapping */
+    /* Header */
     .nav {
       position: sticky; top: 0; z-index: 60;
       display: flex; flex-direction: column; gap: 8px;
       padding: 10px 12px; margin-bottom: 14px; border-radius: 22px;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(14px);
       border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
     .nav-top {
@@ -108,7 +106,7 @@
     }
     .brand {
       display: flex; align-items: center; gap: 8px; cursor: pointer;
-      flex: 1 1 auto; min-width: 0; overflow: hidden;
+      flex: 1 1 auto; min-width: 0;
     }
     .logo {
       width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0;
@@ -119,9 +117,17 @@
       font-weight: 800; font-size: 0.96rem; letter-spacing: -0.01em; color: var(--brand);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .nav-right {
+      display: flex; align-items: center; gap: 6px;
+      flex: 0 0 auto;
+    }
+    .nav-sub {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-width: 0;
+    }
     .page-nav {
       display: flex; align-items: center; gap: 4px;
-      overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; min-width: 0;
     }
     .page-nav::-webkit-scrollbar { display: none; }
     .page-btn {
@@ -131,24 +137,24 @@
     }
     .page-btn:hover { background: var(--surface-2); color: var(--ink); }
     .page-btn.active { background: var(--brand); color: #fff; }
-    .nav-right {
-      display: flex; align-items: center; gap: 6px;
-      flex: 0 0 auto; max-width: 54%;
+    #sessionBadge, #mobileSessionBadge {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
-    #sessionBadge {
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      font-size: 0.74rem; min-width: 0;
+    #mobileSessionBadge { font-size: 0.74rem; }
+
+    @media (max-width: 759px) {
+      .nav-right #sessionBadge { display: none !important; }
     }
 
     @media (min-width: 760px) {
       .nav { flex-direction: row; align-items: center; justify-content: space-between; border-radius: 999px; padding: 9px 14px; }
       .nav-top { width: auto; flex: 0 0 auto; }
-      .brand { flex: 0 0 auto; overflow: visible; }
       .brand-title { font-size: 1rem; overflow: visible; }
+      .nav-sub { flex: 1 1 auto; justify-content: flex-end; gap: 12px; }
       .page-nav { overflow: visible; padding-bottom: 0; }
       .page-btn { font-size: 0.82rem; padding: 6px 13px; }
-      .nav-right { max-width: none; }
-      #sessionBadge { max-width: none; font-size: 0.82rem; }
+      .nav-right #sessionBadge { display: inline-block !important; max-width: 240px; font-size: 0.82rem; }
+      #mobileSessionBadge { display: none !important; }
     }
 
     .btn {
@@ -365,11 +371,14 @@
         </div>
       </div>
 
-      <nav class="page-nav" id="pageNav" style="display:none;">
-        <button type="button" class="page-btn active" data-page="matches" onclick="navigateTo('matches')">Matches</button>
-        <button type="button" class="page-btn" data-page="stats" id="navStatsBtn" onclick="navigateTo('stats')" style="display:none;">Player Stats</button>
-        <button type="button" class="page-btn" data-page="admin" id="navAdminBtn" onclick="navigateTo('admin')" style="display:none;">Admin Controls</button>
-      </nav>
+      <div class="nav-sub">
+        <nav class="page-nav" id="pageNav" style="display:none;">
+          <button type="button" class="page-btn active" data-page="matches" onclick="navigateTo('matches')">Matches</button>
+          <button type="button" class="page-btn" data-page="stats" id="navStatsBtn" onclick="navigateTo('stats')" style="display:none;">Player Stats</button>
+          <button type="button" class="page-btn" data-page="admin" id="navAdminBtn" onclick="navigateTo('admin')" style="display:none;">Admin Controls</button>
+        </nav>
+        <span class="muted" id="mobileSessionBadge"></span>
+      </div>
     </header>
 
     <!-- LOGIN -->
@@ -837,6 +846,7 @@
       const statsBtn = document.getElementById("navStatsBtn");
       const adminBtn = document.getElementById("navAdminBtn");
       const badge = document.getElementById("sessionBadge");
+      const mobileBadge = document.getElementById("mobileSessionBadge");
       const signInBtn = document.getElementById("signInNavBtn");
       const exitBtn = document.getElementById("exitBtn");
       const newMatchBtn = document.getElementById("newMatchBtn");
@@ -850,13 +860,16 @@
       detailScorerBtn.style.display = isAdmin() ? "inline-block" : "none";
 
       if (currentProfile) {
+        const txt = `${currentProfile.username} · ${currentProfile.role}`;
         badge.style.display = "inline-block";
-        badge.textContent = `${currentProfile.username} · ${currentProfile.role}`;
+        badge.textContent = txt;
+        if (mobileBadge) mobileBadge.textContent = txt;
         signInBtn.style.display = "none";
         exitBtn.style.display = "inline-block";
       } else {
         badge.style.display = "inline-block";
         badge.textContent = "Guest";
+        if (mobileBadge) mobileBadge.textContent = "Guest";
         signInBtn.style.display = "inline-block";
         exitBtn.style.display = "none";
       }
@@ -1043,7 +1056,7 @@
       updateNavChrome();
     }
 
-    /* Accounts & Role Requests (No Supabase Email Auth) */
+    /* Accounts & Role Requests */
     async function submitLoginForm(e) {
       e.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
