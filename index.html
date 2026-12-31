@@ -311,15 +311,44 @@
 
     <!-- ADMIN HUB -->
     <section id="adminHubScreen" style="display:none;">
-      <div class="admin-layout">
-        <div class="hub-stack" id="adminMatchSections"></div>
+      <div class="tabs">
+        <button class="tab active" data-atab="overview" onclick="switchAdminTab('overview')">Hub &amp; Accounts</button>
+        <button class="tab" data-atab="stats" onclick="switchAdminTab('stats')">My Stats</button>
+      </div>
 
-        <div class="card" style="margin-bottom:0;">
-          <div class="section-head">
-            <div class="eyebrow">Accounts</div>
-            <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Create Account</button>
+      <div id="adminOverviewTab">
+        <div class="admin-layout">
+          <div class="hub-stack" id="adminMatchSections"></div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="section-head">
+              <div class="eyebrow">Accounts</div>
+              <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Create Account</button>
+            </div>
+            <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
           </div>
-          <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
+        </div>
+      </div>
+
+      <div id="adminStatsTab" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <div class="eyebrow">Career Overview</div>
+            <button type="button" class="btn sm" onclick="switchAdminTab('overview')">← Back to Hub</button>
+          </div>
+          <div class="stat-grid" id="adminCareerGrid"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">Runs by Match</div>
+          <div class="chart-wrap" id="adminRunsChart"></div>
+        </div>
+        <div class="card" id="adminTeammateCard" style="display:none;">
+          <div class="eyebrow" style="margin-bottom:10px;">Latest Match vs Teammates</div>
+          <div class="table-wrap" id="adminTeammateTable"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:10px;">Match History</div>
+          <div class="table-wrap" id="adminHistoryTable"></div>
         </div>
       </div>
     </section>
@@ -674,6 +703,7 @@
 
     function isAdmin() { return currentProfile?.role === "admin"; }
     function isPlayer() { return currentProfile?.role === "player"; }
+    function hasStats() { return isAdmin() || isPlayer(); }
 
     function matchStatus(m) {
       if (m.matchComplete || m.status === "completed") return "completed";
@@ -933,8 +963,24 @@
     function openAdminHub() {
       if (!isAdmin()) return;
       showScreen("adminHubScreen", { exit: true });
+      switchAdminTab("overview");
       renderAdminHub();
       renderAdminAccounts();
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+      document.getElementById("adminOverviewTab").style.display = tab === "overview" ? "block" : "none";
+      document.getElementById("adminStatsTab").style.display = tab === "stats" ? "block" : "none";
+      if (tab === "stats") {
+        renderStatsInto({
+          gridId: "adminCareerGrid",
+          chartId: "adminRunsChart",
+          teammateCardId: "adminTeammateCard",
+          teammateTableId: "adminTeammateTable",
+          historyTableId: "adminHistoryTable"
+        });
+      }
     }
 
     function openNewMatchSetup() {
@@ -977,7 +1023,18 @@
     }
 
     function refreshScreens() {
-      if (document.getElementById("adminHubScreen").style.display !== "none") renderAdminHub();
+      if (document.getElementById("adminHubScreen").style.display !== "none") {
+        renderAdminHub();
+        if (isAdmin() && document.getElementById("adminStatsTab").style.display !== "none") {
+          renderStatsInto({
+            gridId: "adminCareerGrid",
+            chartId: "adminRunsChart",
+            teammateCardId: "adminTeammateCard",
+            teammateTableId: "adminTeammateTable",
+            historyTableId: "adminHistoryTable"
+          });
+        }
+      }
       if (document.getElementById("guestScreen").style.display !== "none") {
         if (guestMatchId) renderGuestMatch();
         else renderGuestFeed();
@@ -1083,9 +1140,9 @@
       openAdminMatch(match.id);
     }
 
-    /* Player Stats & Charts */
-    function renderPlayerStats() {
-      if (!currentProfile) return;
+    /* Player & Admin Stats */
+    function renderStatsInto({ gridId, chartId, teammateCardId, teammateTableId, historyTableId }) {
+      if (!currentProfile || !hasStats()) return;
       const me = norm(currentProfile.username);
       const matches = allMatches().filter((m) => matchStatus(m) !== "upcoming");
 
@@ -1133,13 +1190,13 @@
       const sr = totalBalls > 0 ? ((totalRuns / totalBalls) * 100).toFixed(0) : "0";
       const econ = totalBowlBalls > 0 ? ((totalBowlRuns / totalBowlBalls) * 6).toFixed(2) : "0.00";
 
-      document.getElementById("playerCareerGrid").innerHTML = `
+      document.getElementById(gridId).innerHTML = `
         <div class="stat-box"><div class="stat-val">${games}</div><div class="stat-lbl">Matches</div></div>
         <div class="stat-box"><div class="stat-val">${totalRuns}</div><div class="stat-lbl">Runs (Avg ${avg})</div></div>
         <div class="stat-box"><div class="stat-val">${sr}</div><div class="stat-lbl">Strike Rate</div></div>
         <div class="stat-box"><div class="stat-val">${totalWkts}</div><div class="stat-lbl">Wickets (Econ ${econ})</div></div>`;
 
-      const chartEl = document.getElementById("playerRunsChart");
+      const chartEl = document.getElementById(chartId);
       const recent = gameLog.slice(0, 10).reverse();
       if (!recent.length) {
         chartEl.innerHTML = `<div class="muted">No match stats yet.</div>`;
@@ -1158,7 +1215,7 @@
         chartEl.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${bars}</svg>`;
       }
 
-      const teamCard = document.getElementById("playerTeammateCard");
+      const teamCard = document.getElementById(teammateCardId);
       if (latestTeamGame) {
         teamCard.style.display = "block";
         const rows = latestTeamGame.inn.battingStats.filter((b) => b.hasBatted).map((b) => {
@@ -1166,13 +1223,23 @@
           const bsr = b.balls ? ((b.runs / b.balls) * 100).toFixed(0) : "0";
           return `<tr class="${isMe ? "highlight-row" : ""}"><td><strong>${esc(b.name)}</strong>${isMe ? " (You)" : ""}</td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${bsr}</td><td class="num">${b.fours}/${b.sixes}</td></tr>`;
         }).join("");
-        document.getElementById("playerTeammateTable").innerHTML = `<table><thead><tr><th>Player</th><th class="num">R</th><th class="num">B</th><th class="num">SR</th><th class="num">4s/6s</th></tr></thead><tbody>${rows}</tbody></table>`;
+        document.getElementById(teammateTableId).innerHTML = `<table><thead><tr><th>Player</th><th class="num">R</th><th class="num">B</th><th class="num">SR</th><th class="num">4s/6s</th></tr></thead><tbody>${rows}</tbody></table>`;
       } else {
         teamCard.style.display = "none";
       }
 
       const hRows = gameLog.map((g) => `<tr><td><strong>${esc(g.label)}</strong></td><td class="num">${g.runs} (${g.balls})</td><td class="num">${g.wkts}</td><td>${esc(g.result)}</td></tr>`).join("");
-      document.getElementById("playerHistoryTable").innerHTML = `<table><thead><tr><th>Match</th><th class="num">Bat</th><th class="num">Wkts</th><th>Status</th></tr></thead><tbody>${hRows || `<tr><td colspan="4">No matches played yet.</td></tr>`}</tbody></table>`;
+      document.getElementById(historyTableId).innerHTML = `<table><thead><tr><th>Match</th><th class="num">Bat</th><th class="num">Wkts</th><th>Status</th></tr></thead><tbody>${hRows || `<tr><td colspan="4">No matches played yet.</td></tr>`}</tbody></table>`;
+    }
+
+    function renderPlayerStats() {
+      renderStatsInto({
+        gridId: "playerCareerGrid",
+        chartId: "playerRunsChart",
+        teammateCardId: "playerTeammateCard",
+        teammateTableId: "playerTeammateTable",
+        historyTableId: "playerHistoryTable"
+      });
     }
 
     /* Setup & Player Pickers */
