@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Backyard Cricket" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314532d'/%3E%3Cstop offset='100%25' stop-color='%2315803d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='72' font-weight='800'%3EBC%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314532d'/%3E%3Cstop offset='100%25' stop-color='%2315803d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='72' font-weight='800'%3EBC%3C/text%3E%3C/svg%3E" />
   <title>Backyard Cricket · Live Scores</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -83,6 +88,7 @@
     .eyebrow { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
     .muted { color: var(--muted); font-size: 0.84rem; }
     .error-text { color: var(--live); font-size: 0.82rem; font-weight: 600; margin-top: 6px; min-height: 18px; }
+    .ok-text { color: var(--brand-2); font-size: 0.82rem; font-weight: 600; }
 
     /* Login */
     .login-card { max-width: 440px; margin: 44px auto 0; padding: 32px 26px; }
@@ -103,6 +109,10 @@
     }
     .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
     .login-guest-actions { display: grid; gap: 10px; }
+
+    /* Role Request Banner (Guest) */
+    .role-req-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .role-req-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     /* Admin Hub Two-Column Layout */
     .admin-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
@@ -304,7 +314,7 @@
 
         <div class="login-guest-actions">
           <button type="button" class="btn square" style="width:100%;" onclick="continueAsGuest()">Continue as Guest</button>
-          <button type="button" class="btn square" style="width:100%;background:var(--surface-2);" onclick="openGuestSignup()">Create Guest Account</button>
+          <button type="button" class="btn square" style="width:100%;background:var(--surface-2);" onclick="openAccountSignup()">Create Account</button>
         </div>
       </div>
     </section>
@@ -320,12 +330,22 @@
         <div class="admin-layout">
           <div class="hub-stack" id="adminMatchSections"></div>
 
-          <div class="card" style="margin-bottom:0;">
-            <div class="section-head">
-              <div class="eyebrow">Accounts</div>
-              <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Create Account</button>
+          <div class="hub-stack">
+            <div class="card" style="margin-bottom:0;">
+              <div class="section-head">
+                <div class="eyebrow">Role Requests</div>
+                <span class="muted" id="roleReqCount">0 pending</span>
+              </div>
+              <div class="hub-stack" id="adminRoleRequestsList" style="gap:8px;"></div>
             </div>
-            <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="section-head">
+                <div class="eyebrow">Accounts</div>
+                <button type="button" class="btn sm primary" onclick="openAdminCreateAccount()">+ Create Account</button>
+              </div>
+              <div class="hub-stack" id="adminAccountsList" style="gap:8px;"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -355,6 +375,17 @@
 
     <!-- GUEST / PLAYER APP -->
     <section id="guestScreen" style="display:none;">
+      <div class="card role-req-card" id="guestRoleRequestCard" style="display:none;">
+        <div>
+          <div class="eyebrow">Role Request</div>
+          <div class="muted" id="guestRoleRequestStatus" style="margin-top:4px;">Request upgrade from Guest to Player or Admin.</div>
+        </div>
+        <div class="role-req-actions" id="guestRoleRequestActions">
+          <button type="button" class="btn sm" onclick="requestRoleUpgrade('player')">Request Player</button>
+          <button type="button" class="btn sm primary" onclick="requestRoleUpgrade('admin')">Request Admin</button>
+        </div>
+      </div>
+
       <div class="tabs" id="playerTabs" style="display:none;">
         <button class="tab active" data-gtab="matches" onclick="switchGuestTab('matches')">Matches</button>
         <button class="tab" data-gtab="stats" onclick="switchGuestTab('stats')">My Stats</button>
@@ -561,11 +592,11 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Guest Signup Modal -->
+  <!-- Account Signup Modal (always creates Guest account) -->
   <div class="backdrop" id="guestSignupModal" onclick="if(event.target===this) closeModal('guestSignupModal')">
-    <form class="modal" onsubmit="submitGuestSignup(event)">
-      <h3>Create Guest Account</h3>
-      <p>Choose a username and password</p>
+    <form class="modal" onsubmit="submitAccountSignup(event)">
+      <h3>Create Account</h3>
+      <p>All new accounts start as Guest. You can request Player or Admin after signing in.</p>
       <div style="margin-bottom:10px;">
         <label class="lbl" for="guestNewUser">Username</label>
         <input type="text" id="guestNewUser" autocomplete="username" required />
@@ -656,6 +687,7 @@
     const SUPABASE_KEY = "sb_publishable_GA7iZ8hXmJTYlz_izqsiDA_nJAngfh_";
     const MATCHES_TABLE = "cricket_matches";
     const PROFILES_TABLE = "profiles";
+    const ROLE_REQUESTS_TABLE = "role_requests";
     const SESSION_KEY = "bc_session_profile_v1";
 
     const FORMAT_RULES = {
@@ -678,6 +710,7 @@
     let match = null;
     let cloudMatches = [];
     let cloudProfiles = [];
+    let cloudRoleRequests = [];
     let currentProfile = null;
     let undoStack = [];
     let syncTimer = null;
@@ -703,6 +736,7 @@
 
     function isAdmin() { return currentProfile?.role === "admin"; }
     function isPlayer() { return currentProfile?.role === "player"; }
+    function isGuestAccount() { return currentProfile?.role === "guest"; }
     function hasStats() { return isAdmin() || isPlayer(); }
 
     function matchStatus(m) {
@@ -727,13 +761,32 @@
         if (currentProfile?.id) {
           const fresh = data.find((p) => p.id === currentProfile.id);
           if (fresh) {
+            const roleChanged = fresh.role !== currentProfile.role;
             currentProfile = { id: fresh.id, username: fresh.username, role: fresh.role };
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentProfile));
+            if (roleChanged && document.getElementById("loginScreen").style.display === "none") {
+              routeAfterLogin();
+              return;
+            }
           }
         }
       }
       populatePlayerPickers();
       if (document.getElementById("adminHubScreen").style.display !== "none") renderAdminAccounts();
+      if (document.getElementById("guestScreen").style.display !== "none") renderGuestRoleRequestCard();
+    }
+
+    async function loadRoleRequests() {
+      const { data, error } = await sb
+        .from(ROLE_REQUESTS_TABLE)
+        .select("id,profile_id,username,requested_role,status,created_at,updated_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (!error && Array.isArray(data)) {
+        cloudRoleRequests = data;
+      }
+      if (document.getElementById("adminHubScreen").style.display !== "none") renderAdminRoleRequests();
+      if (document.getElementById("guestScreen").style.display !== "none") renderGuestRoleRequestCard();
     }
 
     async function refreshMatchesFromCloud() {
@@ -781,18 +834,19 @@
 
     function scheduleCloudRefresh() {
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => { refreshMatchesFromCloud(); loadProfiles(); }, 150);
+      syncTimer = setTimeout(() => { refreshMatchesFromCloud(); loadProfiles(); loadRoleRequests(); }, 150);
     }
 
     function subscribeRealtime() {
       sb.channel("bc-scores-live")
         .on("postgres_changes", { event: "*", schema: "public", table: MATCHES_TABLE }, scheduleCloudRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: PROFILES_TABLE }, scheduleCloudRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: ROLE_REQUESTS_TABLE }, scheduleCloudRefresh)
         .subscribe();
       setInterval(() => { if (!document.hidden) refreshMatchesFromCloud(); }, 15000);
     }
 
-    /* Profile Accounts (No Supabase Email Auth) */
+    /* Profile Accounts & Role Requests (No Supabase Email Auth) */
     async function submitLoginForm(e) {
       e.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
@@ -818,7 +872,7 @@
       routeAfterLogin();
     }
 
-    function openGuestSignup() {
+    function openAccountSignup() {
       document.getElementById("guestNewUser").value = "";
       document.getElementById("guestNewPass").value = "";
       document.getElementById("guestSignupError").textContent = "";
@@ -826,7 +880,7 @@
       setTimeout(() => document.getElementById("guestNewUser").focus(), 40);
     }
 
-    async function submitGuestSignup(e) {
+    async function submitAccountSignup(e) {
       e.preventDefault();
       const username = document.getElementById("guestNewUser").value.trim();
       const password = document.getElementById("guestNewPass").value;
@@ -861,10 +915,81 @@
       routeAfterLogin();
     }
 
+    async function requestRoleUpgrade(requestedRole) {
+      if (!currentProfile?.id || !isGuestAccount()) return;
+      if (!["player", "admin"].includes(requestedRole)) return;
+
+      await loadRoleRequests();
+      const existingPending = cloudRoleRequests.find(
+        (r) => r.profile_id === currentProfile.id && r.status === "pending"
+      );
+      if (existingPending) {
+        toast(`Request for ${existingPending.requested_role} is already pending`);
+        return;
+      }
+
+      const { error } = await sb.from(ROLE_REQUESTS_TABLE).insert({
+        profile_id: currentProfile.id,
+        username: currentProfile.username,
+        requested_role: requestedRole,
+        status: "pending"
+      });
+      if (error) {
+        toast(error.message || "Could not send request");
+        return;
+      }
+      toast(`Requested ${requestedRole} role`);
+      await loadRoleRequests();
+    }
+
+    async function resolveRoleRequest(requestId, profileId, requestedRole, decision) {
+      if (!isAdmin()) return;
+      if (decision === "approved") {
+        const { error: pErr } = await sb.from(PROFILES_TABLE).update({ role: requestedRole }).eq("id", profileId);
+        if (pErr) { toast("Could not update user role"); return; }
+      }
+      const { error: rErr } = await sb
+        .from(ROLE_REQUESTS_TABLE)
+        .update({ status: decision, updated_at: new Date().toISOString() })
+        .eq("id", requestId);
+      if (rErr) { toast("Could not update request"); return; }
+      toast(decision === "approved" ? `Approved ${requestedRole}` : "Declined request");
+      await Promise.all([loadProfiles(), loadRoleRequests()]);
+    }
+
+    function renderGuestRoleRequestCard() {
+      const card = document.getElementById("guestRoleRequestCard");
+      if (!card) return;
+      if (!currentProfile?.id || !isGuestAccount()) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "flex";
+      const myRequests = cloudRoleRequests.filter((r) => r.profile_id === currentProfile.id);
+      const pending = myRequests.find((r) => r.status === "pending");
+      const statusEl = document.getElementById("guestRoleRequestStatus");
+      const actionsEl = document.getElementById("guestRoleRequestActions");
+
+      if (pending) {
+        statusEl.innerHTML = `<span class="ok-text">Pending request:</span> become <strong>${esc(pending.requested_role)}</strong>.`;
+        actionsEl.innerHTML = `<span class="badge-upcoming">Pending Approval</span>`;
+      } else {
+        const latest = myRequests[0];
+        if (latest?.status === "declined") {
+          statusEl.innerHTML = `Your last request for <strong>${esc(latest.requested_role)}</strong> was declined. You can send another request.`;
+        } else {
+          statusEl.textContent = "Request upgrade from Guest to Player or Admin.";
+        }
+        actionsEl.innerHTML = `
+          <button type="button" class="btn sm" onclick="requestRoleUpgrade('player')">Request Player</button>
+          <button type="button" class="btn sm primary" onclick="requestRoleUpgrade('admin')">Request Admin</button>`;
+      }
+    }
+
     function openAdminCreateAccount() {
       document.getElementById("adminNewUser").value = "";
       document.getElementById("adminNewPass").value = "";
-      document.getElementById("adminNewRole").value = "player";
+      document.getElementById("adminNewRole").value = "guest";
       document.getElementById("adminCreateError").textContent = "";
       openModal("adminCreateAccountModal");
     }
@@ -947,6 +1072,7 @@
         openAdminHub();
         refreshMatchesFromCloud();
         loadProfiles();
+        loadRoleRequests();
       } else {
         openGuestApp();
       }
@@ -965,6 +1091,7 @@
       showScreen("adminHubScreen", { exit: true });
       switchAdminTab("overview");
       renderAdminHub();
+      renderAdminRoleRequests();
       renderAdminAccounts();
     }
 
@@ -998,8 +1125,10 @@
       switchGuestTab("matches");
       document.getElementById("guestFeedView").style.display = "block";
       document.getElementById("guestMatchView").style.display = "none";
+      renderGuestRoleRequestCard();
       renderGuestFeed();
       refreshMatchesFromCloud();
+      loadRoleRequests();
     }
 
     function switchGuestTab(tab) {
@@ -1025,6 +1154,7 @@
     function refreshScreens() {
       if (document.getElementById("adminHubScreen").style.display !== "none") {
         renderAdminHub();
+        renderAdminRoleRequests();
         if (isAdmin() && document.getElementById("adminStatsTab").style.display !== "none") {
           renderStatsInto({
             gridId: "adminCareerGrid",
@@ -1036,6 +1166,7 @@
         }
       }
       if (document.getElementById("guestScreen").style.display !== "none") {
+        renderGuestRoleRequestCard();
         if (guestMatchId) renderGuestMatch();
         else renderGuestFeed();
         if (isPlayer() && document.getElementById("playerStatsTab").style.display !== "none") renderPlayerStats();
@@ -1043,6 +1174,31 @@
     }
 
     /* Admin Hub Rendering */
+    function renderAdminRoleRequests() {
+      const pending = cloudRoleRequests.filter((r) => r.status === "pending");
+      const countEl = document.getElementById("roleReqCount");
+      const listEl = document.getElementById("adminRoleRequestsList");
+      if (countEl) countEl.textContent = `${pending.length} pending`;
+      if (!listEl) return;
+
+      if (!pending.length) {
+        listEl.innerHTML = `<div class="muted">No pending role requests.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = pending.map((r) => `
+        <div class="account-row">
+          <div class="account-meta">
+            <div class="account-name">${esc(r.username)}</div>
+            <div class="account-role">Wants: <strong>${esc(r.requested_role)}</strong></div>
+          </div>
+          <div class="account-controls">
+            <button type="button" class="btn sm primary" onclick="resolveRoleRequest('${esc(r.id)}','${esc(r.profile_id)}','${esc(r.requested_role)}','approved')">Approve</button>
+            <button type="button" class="btn sm danger" onclick="resolveRoleRequest('${esc(r.id)}','${esc(r.profile_id)}','${esc(r.requested_role)}','declined')">Decline</button>
+          </div>
+        </div>`).join("");
+    }
+
     function renderAdminHub() {
       const list = allMatches();
       const live = list.filter((m) => matchStatus(m) === "live");
@@ -1839,7 +1995,7 @@
 
     (async () => {
       subscribeRealtime();
-      await Promise.all([refreshMatchesFromCloud(), loadProfiles()]);
+      await Promise.all([refreshMatchesFromCloud(), loadProfiles(), loadRoleRequests()]);
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (saved?.id && cloudProfiles.some((p) => p.id === saved.id)) {
