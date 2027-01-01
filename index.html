@@ -226,9 +226,10 @@
     .crease-item.on-strike { background: var(--brand-soft); border-color: #86efac; font-weight: 700; }
     .crease-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
 
-    .queue-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .queue-pill { font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
-    .queue-pill.front { background: var(--brand-soft); border-color: #86efac; color: var(--brand); }
+    .queue-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .queue-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .queue-pill { font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
+    .queue-pill.pair { background: var(--brand-soft); border-color: #86efac; color: var(--brand); }
 
     .runs-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 9px; }
     .extras-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 9px; }
@@ -254,8 +255,6 @@
     .over-summary-tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .mini-tag { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
     .mini-tag.w { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
-    .mini-tag.b { background: var(--brand-soft); color: var(--brand); border-color: #86efac; }
-    .mini-tag.x { background: var(--extra-soft); color: var(--extra); border-color: var(--extra-line); }
 
     .comm-row { display: flex; gap: 10px; padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.84rem; }
     .comm-ov { font-weight: 700; color: var(--muted); min-width: 40px; font-variant-numeric: tabular-nums; }
@@ -386,8 +385,8 @@
         <div id="guestScoreboard"></div>
         <div class="card" id="guestCreaseCard" style="display:none;">
           <div class="crease-list" id="guestCreaseList"></div>
-          <div id="guestQueueWrap" style="display:none;margin-top:10px;">
-            <div class="eyebrow">Fielding Queue (Next to Bat)</div>
+          <div class="queue-box" id="guestQueueWrap" style="display:none;">
+            <div class="eyebrow">Queue</div>
             <div class="queue-strip" id="guestQueueStrip"></div>
           </div>
         </div>
@@ -420,10 +419,6 @@
       <div class="card">
         <div class="eyebrow" style="margin-bottom:8px;">Runs by Match</div>
         <div class="chart-wrap" id="statsRunsChart"></div>
-      </div>
-      <div class="card" id="statsTeammateCard" style="display:none;">
-        <div class="eyebrow" style="margin-bottom:10px;">Latest Match vs Teammates</div>
-        <div class="table-wrap" id="statsTeammateTable"></div>
       </div>
       <div class="card">
         <div class="eyebrow" style="margin-bottom:10px;">Match History</div>
@@ -488,7 +483,7 @@
 
         <div class="setup-grid" id="backyardOpts" style="display:none;">
           <div>
-            <label class="lbl" for="backyardRotations">Rotations (turns per batter, 0 = Open)</label>
+            <label class="lbl" for="backyardRotations">Rotations (0 = Open)</label>
             <input type="number" id="backyardRotations" value="1" min="0" max="20" />
           </div>
         </div>
@@ -553,8 +548,8 @@
           <div>
             <div class="card" id="creaseCard">
               <div class="crease-list" id="creaseList"></div>
-              <div id="adminQueueWrap" style="display:none;margin-top:10px;">
-                <div class="eyebrow">Fielding Queue (Front = Next Batter &amp; Bowler)</div>
+              <div class="queue-box" id="adminQueueWrap" style="display:none;">
+                <div class="eyebrow">Queue</div>
                 <div class="queue-strip" id="adminQueueStrip"></div>
               </div>
               <div class="crease-actions">
@@ -585,7 +580,7 @@
               <div class="util-row">
                 <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;" id="undoBtn" onclick="undoLast()" disabled>Undo (U)</button>
                 <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;background:var(--extra-soft);color:var(--extra);border-color:var(--extra-line);" id="declareBtn" onclick="declareInnings()" style="display:none;">Declare</button>
-                <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;" id="backyardLineupsBtn" onclick="openBackyardLineupsModal()" style="display:none;">Lineups &amp; +Player</button>
+                <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;" id="backyardLineupsBtn" onclick="openBackyardLineupsModal()" style="display:none;">+ Player</button>
                 <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;" id="backyardExtendBtn" onclick="openBackyardExtendModal()" style="display:none;">Extend</button>
                 <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;background:var(--brand-soft);color:var(--brand);border-color:#86efac;" id="backyardEndBtn" onclick="endBackyardMatch()" style="display:none;">End Match</button>
                 <button type="button" class="btn danger square" style="padding:10px;font-size:0.84rem;" onclick="navigateTo('matches')">Matches</button>
@@ -666,7 +661,7 @@
       <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl">Fielder</label><select id="wktFielder"></select></div>
       <div id="completedRunsBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktCompletedRuns">Runs Completed Before Run Out</label><input type="number" id="wktCompletedRuns" value="0" min="0" max="6" /></div>
       <div style="margin-bottom:10px;"><label class="lbl">Next Batter</label><select id="wktNext"></select></div>
-      <div id="wktNextBowlerBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktNextBowler">Next Bowler (from Fielding Queue)</label><select id="wktNextBowler"></select></div>
+      <div id="wktNextBowlerBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktNextBowler">Next Bowler</label><select id="wktNextBowler"></select></div>
       <div class="modal-actions">
         <button class="btn square" onclick="closeModal('wicketModal')">Cancel</button>
         <button class="btn primary square" style="background:var(--live);" onclick="confirmWicket()">Confirm</button>
@@ -699,28 +694,27 @@
     </div>
   </div>
 
-  <!-- Locked Lineups + Add Player Modal -->
   <div class="backdrop" id="backyardLineupsModal" onclick="if(event.target===this) closeModal('backyardLineupsModal')">
     <div class="modal wide">
       <h3>Lineups (Locked)</h3>
-      <p>Lineups cannot be edited or removed once started. New players join the back of the fielding queue.</p>
+      <p>Existing lineups are locked. New players append to the back of the queue.</p>
       <div class="setup-grid" style="margin-bottom:12px;">
         <div class="box">
-          <label class="lbl">Batting Lineup (Read-only)</label>
+          <label class="lbl">Batting</label>
           <div class="queue-strip" id="lockedBattingList"></div>
         </div>
         <div class="box">
-          <label class="lbl">Fielding Queue (Read-only)</label>
+          <label class="lbl">Fielding</label>
           <div class="queue-strip" id="lockedFieldingList"></div>
         </div>
       </div>
       <div class="box" style="margin-bottom:12px;">
-        <label class="lbl" for="addMidMatchPlayerName">Add Player to Back of Fielding Queue</label>
+        <label class="lbl" for="addMidMatchPlayerName">Add Player</label>
         <div class="picker-row" style="margin-bottom:6px;">
           <select id="editPickAddPlayer"></select>
           <button type="button" class="btn sm" onclick="fillAddPlayerFromPicker()">Use</button>
         </div>
-        <input type="text" id="addMidMatchPlayerName" placeholder="New player name" maxlength="32" />
+        <input type="text" id="addMidMatchPlayerName" placeholder="Player name" maxlength="32" />
       </div>
       <div class="modal-actions">
         <button type="button" class="btn square" onclick="closeModal('backyardLineupsModal')">Close</button>
@@ -1204,12 +1198,15 @@
       if (!b) { b = { id: `b_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0 }; inn.bowlingStats.push(b); }
       return b;
     }
+
+    // Queue order stays untouched; bowler & keeper are always fieldQueue[0] and fieldQueue[1],
+    // alternating which slot is currently bowling via bowlingSlot (0 or 1).
     function syncBowlerAndKeeperIndices(inn) {
       if (!inn.useRotation || !inn.fieldQueue.length) return;
-      const bowlName = inn.fieldQueue[0];
-      const keepName = inn.fieldQueue[1] || inn.fieldQueue[0];
-      inn.bowlerIdx = inn.bowlingStats.indexOf(ensureBowler(inn, bowlName));
-      inn.keeperIdx = inn.bowlingStats.indexOf(ensureBowler(inn, keepName));
+      const slot = inn.bowlingSlot === 1 && inn.fieldQueue.length > 1 ? 1 : 0;
+      const keeperSlot = slot === 0 ? (inn.fieldQueue.length > 1 ? 1 : 0) : 0;
+      inn.bowlerIdx = inn.bowlingStats.indexOf(ensureBowler(inn, inn.fieldQueue[slot]));
+      inn.keeperIdx = inn.bowlingStats.indexOf(ensureBowler(inn, inn.fieldQueue[keeperSlot]));
     }
 
     function buildBattingSlots(batP, bowlP) {
@@ -1236,6 +1233,7 @@
         runs: 0, wickets: 0, legalBalls: 0, currentOverRuns: 0, partnershipRuns: 0, partnershipBalls: 0,
         extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
         strikerIdx: 0, nonStrikerIdx: battingStats.length > 1 ? 1 : 0, bowlerIdx: 0, keeperIdx: bowlingStats.length > 1 ? 1 : 0,
+        bowlingSlot: 0,
         battingQueue: batQueue, fieldQueue, outOrderQueue: [], battingStats, bowlingStats, fow: [], ballLog: [],
         target, ended: false, endReason: null
       };
@@ -1294,7 +1292,7 @@
 
     function creaseHtml(inn) {
       const s = inn.battingStats[inn.strikerIdx], ns = inn.battingStats[inn.nonStrikerIdx], bw = inn.bowlingStats[inn.bowlerIdx], wk = inn.bowlingStats[inn.keeperIdx];
-      const wkRow = inn.useRotation ? `<div class="crease-item"><span class="muted">Wicketkeeper: <strong style="color:var(--ink);">${esc(wk?.name || "—")}</strong></span><span class="muted">Fielding #2</span></div>` : "";
+      const wkRow = inn.useRotation ? `<div class="crease-item"><span class="muted">Keeper: <strong style="color:var(--ink);">${esc(wk?.name || "—")}</strong></span></div>` : "";
       return `
         <div class="crease-item on-strike"><span>● ${esc(s?.name || "—")}</span><span>${s ? `${s.runs} (${s.balls})` : ""}</span></div>
         <div class="crease-item"><span>${esc(ns?.name || "—")}</span><span>${ns ? `${ns.runs} (${ns.balls})` : ""}</span></div>
@@ -1304,7 +1302,7 @@
 
     function queueStripHtml(inn) {
       if (!inn.useRotation || !Array.isArray(inn.fieldQueue)) return "";
-      return inn.fieldQueue.map((name, idx) => `<span class="queue-pill ${idx === 0 ? "front" : ""}">${idx === 0 ? "Bowl/Next: " : idx === 1 ? "Keeper: " : ""}${esc(name)}</span>`).join("");
+      return inn.fieldQueue.map((name, idx) => `<span class="queue-pill ${idx < 2 ? "pair" : ""}">${idx + 1}. ${esc(name)}</span>`).join("");
     }
 
     function setGuestFilter(f) { guestFilter = f; document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === f)); renderGuestFeed(); }
@@ -1361,6 +1359,7 @@
       match.innings.forEach((inn) => {
         if (!Array.isArray(inn.battingQueue)) inn.battingQueue = [...(match.players?.[inn.teamIndex] || [])];
         if (!Array.isArray(inn.fieldQueue)) inn.fieldQueue = [...(match.players?.[inn.bowlingTeamIndex] || [])];
+        if (typeof inn.bowlingSlot !== "number") inn.bowlingSlot = 0;
         if (typeof inn.keeperIdx !== "number") inn.keeperIdx = inn.bowlingStats.length > 1 ? 1 : 0;
         if (inn.useRotation) syncBowlerAndKeeperIndices(inn);
       });
@@ -1398,7 +1397,7 @@
       if (!isAdmin() || !isBackyardMatch()) return;
       const cur = match?.innings?.[match.currentIndex]; if (!cur) return;
       populatePlayerPickers();
-      document.getElementById("lockedBattingList").innerHTML = (cur.battingQueue || []).map((n, i) => `<span class="queue-pill ${i < 2 ? "front" : ""}">${esc(n)}</span>`).join("") || `<span class="muted">None</span>`;
+      document.getElementById("lockedBattingList").innerHTML = (cur.battingQueue || []).map((n, i) => `<span class="queue-pill ${i < 2 ? "pair" : ""}">${i + 1}. ${esc(n)}</span>`).join("") || `<span class="muted">None</span>`;
       document.getElementById("lockedFieldingList").innerHTML = queueStripHtml(cur) || `<span class="muted">None</span>`;
       document.getElementById("addMidMatchPlayerName").value = "";
       openModal("backyardLineupsModal");
@@ -1414,11 +1413,11 @@
       cur.fieldQueue.push(name);
       ensureBowler(cur, name);
       const set = new Set((match.ineligiblePlayers || []).map(norm));
-      if (!set.has(norm(name))) { match.ineligiblePlayers = [...(match.ineligiblePlayers || []), name]; }
+      if (!set.has(norm(name))) match.ineligiblePlayers = [...(match.ineligiblePlayers || []), name];
       syncBowlerAndKeeperIndices(cur);
       closeModal("backyardLineupsModal");
       updateUI(true);
-      toast(`${name} added to back of fielding queue`);
+      toast(`${name} added`);
     }
 
     function pushUndo() { undoStack.push(JSON.stringify(match)); if (undoStack.length > 140) undoStack.shift(); saveUndoForMatch(match.id, undoStack); }
@@ -1450,7 +1449,9 @@
         [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx];
         if (cur.useRotation) {
           if (cur.fieldQueue.length >= 2) {
-            [cur.fieldQueue[0], cur.fieldQueue[1]] = [cur.fieldQueue[1], cur.fieldQueue[0]];
+            cur.bowlingSlot = cur.bowlingSlot === 0 ? 1 : 0;
+          } else {
+            cur.bowlingSlot = 0;
           }
           syncBowlerAndKeeperIndices(cur);
         } else if (cur.bowlingStats.length === 2) {
@@ -1478,7 +1479,8 @@
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex]; if (!cur || cur.ended || match.matchComplete) return;
       const names = cur.useRotation ? cur.fieldQueue : cur.bowlingStats.map((b) => b.name);
-      document.getElementById("bowlerSelect").innerHTML = names.map((name, i) => `<option value="${i}" ${name === cur.bowlingStats[cur.bowlerIdx]?.name ? "selected" : ""}>${esc(name)}</option>`).join("");
+      const currentName = cur.bowlingStats[cur.bowlerIdx]?.name;
+      document.getElementById("bowlerSelect").innerHTML = names.map((name, i) => `<option value="${i}" ${name === currentName ? "selected" : ""}>${esc(name)}</option>`).join("");
       openModal("bowlerModal");
     }
 
@@ -1489,8 +1491,12 @@
       if (cur.useRotation) {
         const chosen = cur.fieldQueue[idx];
         if (chosen) {
-          cur.fieldQueue.splice(idx, 1);
-          cur.fieldQueue.unshift(chosen);
+          if (idx === 0) cur.bowlingSlot = 0;
+          else if (idx === 1) cur.bowlingSlot = 1;
+          else {
+            const swapSlot = cur.bowlingSlot === 1 ? 1 : 0;
+            cur.fieldQueue[swapSlot] = chosen;
+          }
           syncBowlerAndKeeperIndices(cur);
         }
       } else cur.bowlerIdx = idx;
@@ -1510,9 +1516,9 @@
       const nextBowler = document.getElementById("wktNextBowler");
 
       if (cur.useRotation) {
-        next.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}">${i === 0 ? "Front: " : ""}${esc(name)}</option>`).join("");
+        next.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}">${i + 1}. ${esc(name)}</option>`).join("");
         bowlerBox.style.display = "block";
-        nextBowler.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}">${i === 0 ? "Current/Front: " : ""}${esc(name)}</option>`).join("");
+        nextBowler.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}" ${i === cur.bowlingSlot ? "selected" : ""}>${i + 1}. ${esc(name)}</option>`).join("");
       } else {
         bowlerBox.style.display = "none";
         const av = cur.battingStats.map((b, i) => ({ b, i })).filter(({ b, i }) => !b.out && i !== cur.strikerIdx && i !== cur.nonStrikerIdx);
@@ -1553,9 +1559,7 @@
       if (cur.useRotation) {
         const outBase = bat.baseName || bat.name;
         const incName = chosenNextBatter || cur.fieldQueue[0] || outBase;
-        // Remove incoming batter from fielding queue
         cur.fieldQueue = cur.fieldQueue.filter((n) => n !== incName);
-        // Remove dismissed batter from batting queue and send to back of fielding queue
         const qIdx = cur.battingQueue.findIndex((n) => norm(n) === norm(outBase));
         if (qIdx >= 0) cur.battingQueue.splice(qIdx, 1);
         cur.battingQueue.push(incName);
@@ -1566,10 +1570,11 @@
         const ni = cur.battingStats.length - 1;
         if (outIdx === cur.strikerIdx) cur.strikerIdx = ni; else cur.nonStrikerIdx = ni;
 
-        // Place chosen next bowler at front of fielding queue (wicketkeeper stays #2)
-        const targetBowler = chosenNextBowler && cur.fieldQueue.includes(chosenNextBowler) ? chosenNextBowler : cur.fieldQueue[0];
-        if (targetBowler) {
-          cur.fieldQueue = [targetBowler, ...cur.fieldQueue.filter((n) => n !== targetBowler)];
+        if (chosenNextBowler && cur.fieldQueue.includes(chosenNextBowler)) {
+          const idx = cur.fieldQueue.indexOf(chosenNextBowler);
+          cur.bowlingSlot = idx === 1 ? 1 : 0;
+        } else {
+          cur.bowlingSlot = 0;
         }
         syncBowlerAndKeeperIndices(cur);
       } else {
