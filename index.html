@@ -1252,7 +1252,9 @@
       s.options[1].text = document.getElementById("nameB").value.trim() || "Team B";
     }
 
-    function createBatter(name, id) { return { id: id || name, baseName: name, name, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: true }; }
+    function createBatter(name, id, rotation = 1) {
+      return { id: id || name, baseName: name, name, rotation, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: true };
+    }
     function ensureBowler(inn, name) {
       let b = inn.bowlingStats.find((x) => x.name === name);
       if (!b) { b = { id: `b_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0 }; inn.bowlingStats.push(b); }
@@ -1273,7 +1275,7 @@
       for (let i = 0; i < slotCount; i++) {
         const base = batP[i % batP.length];
         counts[base] = (counts[base] || 0) + 1;
-        slots.push({ id: `p_${i}_${base}`, baseName: base, name: counts[base] > 1 ? `${base} (${counts[base]})` : base, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: false });
+        slots.push({ id: `p_${i}_${base}`, baseName: base, name: counts[base] > 1 ? `${base} (${counts[base]})` : base, rotation: 1, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: false });
       }
       return slots;
     }
@@ -1284,7 +1286,7 @@
       const fieldQueue = [...match.players[bowlIdx]];
       const maxW = Number.isFinite(Number(rules.wicketsToEnd)) && Number(rules.wicketsToEnd) > 0 ? Math.floor(Number(rules.wicketsToEnd)) : 10;
       const battingStats = useRotation
-        ? [createBatter(batQueue[0], "c0"), createBatter(batQueue[1] || batQueue[0], "c1")]
+        ? [createBatter(batQueue[0], "c0", 1), createBatter(batQueue[1] || batQueue[0], "c1", 1)]
         : buildBattingSlots(match.players[teamIdx], match.players[bowlIdx], maxW);
       if (!useRotation) { battingStats[0].hasBatted = true; if (battingStats[1]) battingStats[1].hasBatted = true; }
       const bowlingStats = fieldQueue.map((name, i) => ({ id: `b_${i}_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0 }));
@@ -1404,7 +1406,7 @@
       document.getElementById("detailScorerBtn").style.display = isAdmin() ? "inline-block" : "none";
       const m = allMatches().find((x) => x.id === id); if (!m) return backToMatchesFeed();
       const sel = document.getElementById("guestInnSelect");
-      sel.innerHTML = m.innings.map((inn, idx) => `<option value="${idx}">${esc(m.rules?.singleInnings ? "Innings" : `${m.teams[inn.teamIndex]} (Inn ${inn.inningsNumber})`)}</option>`).join("");
+      sel.innerHTML = m.innings.map((inn, idx) => `<option value="${idx}">${esc(m.rules?.singleInnings ? "All Rotations" : `${m.teams[inn.teamIndex]} (Inn ${inn.inningsNumber})`)}</option>`).join("");
       sel.value = String(m.currentIndex ?? 0);
       renderGuestMatch();
     }
@@ -1739,7 +1741,9 @@
         cur.fieldQueue.push(outBase);
 
         cur.outOrderQueue.push(outBase);
-        cur.battingStats.push(createBatter(incName, `c_${cur.legalBalls}_${incName}`));
+        const cycleLen = Math.max(1, cur.battingQueue.length || 2);
+        const currentRot = Math.floor(cur.wickets / cycleLen) + 1;
+        cur.battingStats.push(createBatter(incName, `c_${cur.legalBalls}_${incName}`, currentRot));
         const ni = cur.battingStats.length - 1;
         if (outIdx === cur.strikerIdx) cur.strikerIdx = ni; else cur.nonStrikerIdx = ni;
 
@@ -1816,7 +1820,7 @@
     function advanceInnings() { if (!isAdmin()) return; const p = nextPlan(); if (!p.ok) return; pushUndo(); match.innings.push(p.next); match.currentIndex = match.innings.length - 1; updateUI(true); }
     function switchTab(tab) { document.querySelectorAll("#matchScreen .tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)); ["scorer", "scorecard"].forEach((t) => { document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none"; }); if (tab === "scorecard") renderScorecard(); }
     function groupOvers(log) { const out = []; let cur = [], l = 0; log.forEach((b) => { cur.push(b); if (b.isLegal) l += 1; if (l === 6) { out.push(cur); cur = []; l = 0; } }); if (cur.length) out.push(cur); return out; }
-    function syncSelect(id) { const sel = document.getElementById(id), prev = sel.value; sel.innerHTML = match.innings.map((inn, i) => `<option value="${i}">${esc(match.rules.singleInnings ? "Innings" : `${match.teams[inn.teamIndex]} (Inn ${inn.inningsNumber})`)}</option>`).join(""); sel.value = (prev !== "" && Number(prev) < match.innings.length) ? prev : String(match.currentIndex); return match.innings[Number(sel.value)] || match.innings[match.currentIndex]; }
+    function syncSelect(id) { const sel = document.getElementById(id), prev = sel.value; sel.innerHTML = match.innings.map((inn, i) => `<option value="${i}">${esc(match.rules.singleInnings ? "All Rotations" : `${match.teams[inn.teamIndex]} (Inn ${inn.inningsNumber})`)}</option>`).join(""); sel.value = (prev !== "" && Number(prev) < match.innings.length) ? prev : String(match.currentIndex); return match.innings[Number(sel.value)] || match.innings[match.currentIndex]; }
 
     function renderHistory() {
       const inn = syncSelect("historyInnSelect"), el = document.getElementById("historyList");
@@ -1828,7 +1832,116 @@
       }
     }
 
+    function getBackyardRotationBuckets(inn) {
+      const byRot = new Map();
+
+      (inn.battingStats || []).forEach((b) => {
+        if (!b.hasBatted) return;
+        const rot = Number(b.rotation || 1);
+        if (!byRot.has(rot)) byRot.set(rot, { rotation: rot, batting: [], bowling: new Map(), runs: 0, wickets: 0, balls: 0 });
+        byRot.get(rot).batting.push(b);
+      });
+
+      if (!byRot.size && (inn.battingStats || []).length) {
+        const size = Math.max(1, (inn.battingQueue || []).length || 2);
+        const batted = inn.battingStats.filter((b) => b.hasBatted);
+        for (let i = 0; i < batted.length; i += size) {
+          const rot = Math.floor(i / size) + 1;
+          byRot.set(rot, { rotation: rot, batting: batted.slice(i, i + size), bowling: new Map(), runs: 0, wickets: 0, balls: 0 });
+        }
+      }
+
+      let rot = 1;
+      const cycleLen = Math.max(1, (inn.battingQueue || []).length || 2);
+      let outsInRot = 0;
+
+      (inn.ballLog || []).forEach((ball) => {
+        if (!byRot.has(rot)) byRot.set(rot, { rotation: rot, batting: [], bowling: new Map(), runs: 0, wickets: 0, balls: 0 });
+        const bucket = byRot.get(rot);
+        bucket.runs += Number(ball.totalRuns || 0);
+        if (ball.isLegal) bucket.balls += 1;
+
+        const bwName = ball.bowler;
+        if (bwName) {
+          if (!bucket.bowling.has(bwName)) bucket.bowling.set(bwName, { name: bwName, legalBalls: 0, runs: 0, wickets: 0, maidens: 0 });
+          const bw = bucket.bowling.get(bwName);
+          bw.runs += Number(ball.totalRuns || 0);
+          if (ball.isLegal) bw.legalBalls += 1;
+          if (ball.isWicket) bw.wickets += 1;
+        }
+
+        if (ball.isWicket) {
+          bucket.wickets += 1;
+          outsInRot += 1;
+          if (outsInRot >= cycleLen) {
+            outsInRot = 0;
+            rot += 1;
+          }
+        }
+      });
+
+      return [...byRot.keys()].sort((a, b) => a - b).map((k) => {
+        const bucket = byRot.get(k);
+        return {
+          rotation: bucket.rotation,
+          runs: bucket.runs,
+          wickets: bucket.wickets,
+          balls: bucket.balls,
+          batting: bucket.batting,
+          bowling: [...bucket.bowling.values()]
+        };
+      });
+    }
+
     function scorecardHtml(inn) {
+      if (inn.useRotation) {
+        const rotations = getBackyardRotationBuckets(inn);
+        if (!rotations.length) return `<div class="muted">No deliveries yet.</div>`;
+
+        return rotations.map((r) => {
+          const batRows = r.batting.map((b) => `
+            <tr>
+              <td><strong>${esc(b.baseName || b.name)}</strong><span class="sub-out">${esc(b.out ? b.dismissal : "not out")}</span></td>
+              <td class="num"><strong>${b.runs}</strong></td>
+              <td class="num">${b.balls}</td>
+              <td class="num">${b.fours}</td>
+              <td class="num">${b.sixes}</td>
+            </tr>
+          `).join("");
+
+          const bowlRows = r.bowling.map((bw) => `
+            <tr>
+              <td><strong>${esc(bw.name)}</strong></td>
+              <td class="num">${fmtOv(bw.legalBalls)}</td>
+              <td class="num">${bw.maidens}</td>
+              <td class="num">${bw.runs}</td>
+              <td class="num"><strong>${bw.wickets}</strong></td>
+            </tr>
+          `).join("");
+
+          return `
+            <div class="box" style="margin-bottom:12px;">
+              <div class="section-head" style="margin-bottom:8px;">
+                <span class="eyebrow">Rotation ${r.rotation} Innings</span>
+                <span class="muted"><strong>${r.wickets}/${r.runs}</strong> (${fmtOv(r.balls)} ov)</span>
+              </div>
+              <div class="table-wrap" style="margin-bottom:10px;">
+                <table>
+                  <thead><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th></tr></thead>
+                  <tbody>${batRows || `<tr><td colspan="5">No batting data</td></tr>`}</tbody>
+                </table>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th></tr></thead>
+                  <tbody>${bowlRows || `<tr><td colspan="5">No bowling data</td></tr>`}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
       const bat = inn.battingStats.filter((b) => b.hasBatted).map((b) => `<tr><td><strong>${esc(b.name)}</strong><span class="sub-out">${esc(b.out ? b.dismissal : "not out")}</span></td><td class="num"><strong>${b.runs}</strong></td><td class="num">${b.balls}</td><td class="num">${b.fours}</td><td class="num">${b.sixes}</td></tr>`).join("");
       const bowl = inn.bowlingStats.filter((b) => b.legalBalls || b.runs || b.wickets).map((b) => `<tr><td><strong>${esc(b.name)}</strong></td><td class="num">${fmtOv(b.legalBalls)}</td><td class="num">${b.maidens}</td><td class="num">${b.runs}</td><td class="num"><strong>${b.wickets}</strong></td></tr>`).join("");
       return `<div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th></tr></thead><tbody>${bat || `<tr><td colspan="5">No data</td></tr>`}</tbody></table></div><div class="table-wrap"><table><thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th></tr></thead><tbody>${bowl || `<tr><td colspan="5">No data</td></tr>`}</tbody></table></div>`;
