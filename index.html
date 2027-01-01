@@ -660,7 +660,7 @@
       <div style="margin-bottom:10px;"><label class="lbl">Type</label><select id="wktType" onchange="toggleFielder()"><option>Bowled</option><option>Caught</option><option>Run Out</option><option>LBW</option><option>Stumped</option><option>Hit Wicket</option><option>Six and Out</option><option>Retired</option></select></div>
       <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl">Fielder</label><select id="wktFielder"></select></div>
       <div id="completedRunsBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktCompletedRuns">Runs Completed Before Run Out</label><input type="number" id="wktCompletedRuns" value="0" min="0" max="6" /></div>
-      <div style="margin-bottom:10px;"><label class="lbl">Next Batter</label><select id="wktNext"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Next Batter</label><select id="wktNext" onchange="syncWicketBowlerOptions()"></select></div>
       <div id="wktNextBowlerBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktNextBowler">Next Bowler</label><select id="wktNextBowler"></select></div>
       <div class="modal-actions">
         <button class="btn square" onclick="closeModal('wicketModal')">Cancel</button>
@@ -1199,8 +1199,6 @@
       return b;
     }
 
-    // Queue order stays untouched; bowler & keeper are always fieldQueue[0] and fieldQueue[1],
-    // alternating which slot is currently bowling via bowlingSlot (0 or 1).
     function syncBowlerAndKeeperIndices(inn) {
       if (!inn.useRotation || !inn.fieldQueue.length) return;
       const slot = inn.bowlingSlot === 1 && inn.fieldQueue.length > 1 ? 1 : 0;
@@ -1503,6 +1501,22 @@
       closeModal("bowlerModal"); updateUI(true);
     }
 
+    function syncWicketBowlerOptions() {
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || !cur.useRotation) return;
+      const nextBatter = document.getElementById("wktNext").value;
+      const nextBowlerEl = document.getElementById("wktNextBowler");
+      const prevBowler = nextBowlerEl.value;
+      const eligibleBowlers = cur.fieldQueue.filter((name) => norm(name) !== norm(nextBatter));
+      const pool = eligibleBowlers.length ? eligibleBowlers : cur.fieldQueue;
+      nextBowlerEl.innerHTML = pool.map((name) => {
+        const idx = cur.fieldQueue.indexOf(name);
+        return `<option value="${esc(name)}">${idx + 1}. ${esc(name)}</option>`;
+      }).join("");
+      if (pool.includes(prevBowler)) nextBowlerEl.value = prevBowler;
+      else if (pool.length) nextBowlerEl.value = pool[0];
+    }
+
     function openWicketModal() {
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex]; if (!cur || cur.ended || match.matchComplete) return;
@@ -1518,7 +1532,9 @@
       if (cur.useRotation) {
         next.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}">${i + 1}. ${esc(name)}</option>`).join("");
         bowlerBox.style.display = "block";
-        nextBowler.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}" ${i === cur.bowlingSlot ? "selected" : ""}>${i + 1}. ${esc(name)}</option>`).join("");
+        const defaultBowler = cur.fieldQueue[cur.bowlingSlot] || cur.fieldQueue[0] || "";
+        nextBowler.value = defaultBowler;
+        syncWicketBowlerOptions();
       } else {
         bowlerBox.style.display = "none";
         const av = cur.battingStats.map((b, i) => ({ b, i })).filter(({ b, i }) => !b.out && i !== cur.strikerIdx && i !== cur.nonStrikerIdx);
@@ -1559,6 +1575,10 @@
       if (cur.useRotation) {
         const outBase = bat.baseName || bat.name;
         const incName = chosenNextBatter || cur.fieldQueue[0] || outBase;
+        let safeBowler = chosenNextBowler;
+        if (!safeBowler || norm(safeBowler) === norm(incName) || !cur.fieldQueue.includes(safeBowler)) {
+          safeBowler = cur.fieldQueue.find((n) => norm(n) !== norm(incName)) || bowl.name;
+        }
         cur.fieldQueue = cur.fieldQueue.filter((n) => n !== incName);
         const qIdx = cur.battingQueue.findIndex((n) => norm(n) === norm(outBase));
         if (qIdx >= 0) cur.battingQueue.splice(qIdx, 1);
@@ -1570,8 +1590,8 @@
         const ni = cur.battingStats.length - 1;
         if (outIdx === cur.strikerIdx) cur.strikerIdx = ni; else cur.nonStrikerIdx = ni;
 
-        if (chosenNextBowler && cur.fieldQueue.includes(chosenNextBowler)) {
-          const idx = cur.fieldQueue.indexOf(chosenNextBowler);
+        if (safeBowler && cur.fieldQueue.includes(safeBowler)) {
+          const idx = cur.fieldQueue.indexOf(safeBowler);
           cur.bowlingSlot = idx === 1 ? 1 : 0;
         } else {
           cur.bowlingSlot = 0;
