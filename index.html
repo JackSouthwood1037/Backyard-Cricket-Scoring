@@ -224,12 +224,13 @@
     .crease-list { display: grid; gap: 7px; }
     .crease-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.9rem; gap: 8px; }
     .crease-item.on-strike { background: var(--brand-soft); border-color: #86efac; font-weight: 700; }
-    .crease-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .crease-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px; }
 
     .queue-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     .queue-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .queue-pill { font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
+    .queue-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
     .queue-pill.pair { background: var(--brand-soft); border-color: #86efac; color: var(--brand); }
+    .pill-x { border: none; background: transparent; color: inherit; font-weight: 900; cursor: pointer; padding: 0 2px; line-height: 1; }
 
     .runs-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 9px; }
     .extras-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 9px; }
@@ -237,8 +238,7 @@
     .key.run { background: var(--brand-soft); color: var(--brand); border: 1px solid #86efac; }
     .key.bnd { background: linear-gradient(145deg, var(--brand), var(--brand-2)); color: #fff; }
     .key.ext { min-height: 46px; font-size: 0.84rem; background: var(--extra-soft); color: var(--extra); border: 1px solid var(--extra-line); }
-    .wkt-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
-    .wkt-row.six-out { grid-template-columns: 1.35fr 0.65fr; }
+    .wkt-row { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; margin-bottom: 10px; }
     .key.wkt { min-height: 52px; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--live); color: #fff; }
     .key.sixout { min-height: 52px; font-size: 0.9rem; background: #7f1d1d; color: #fff; }
     .util-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -274,10 +274,12 @@
     .setup-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
     @media (min-width: 640px) { .setup-grid { grid-template-columns: 1fr 1fr; } }
     .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-    .picker-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .picker-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .add-line-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .add-line-row input { padding: 8px 10px; font-size: 15px; }
+    .roster-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-bottom: 8px; }
     label.lbl { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
-    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: #fff; color: var(--ink); }
-    textarea { min-height: 88px; resize: vertical; margin-bottom: 8px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: #fff; color: var(--ink); }
 
     .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 200; }
     @media (min-width: 640px) { .backdrop { align-items: center; } }
@@ -490,24 +492,39 @@
 
         <div class="setup-grid">
           <div class="box">
-            <label class="lbl" id="lblA" for="playersA">Team A Players</label>
+            <div class="section-head" style="margin-bottom:6px;">
+              <label class="lbl" id="lblA" style="margin-bottom:0;">Team A Players (2–11)</label>
+              <span class="muted" id="countA">0/11</span>
+            </div>
+            <div class="add-line-row">
+              <input type="text" id="inputPlayerA" placeholder="Type player name..." maxlength="32" onkeydown="if(event.key==='Enter'){event.preventDefault();addRosterPlayer('A');}" />
+              <button type="button" class="btn sm primary" onclick="addRosterPlayer('A')">Add Player</button>
+            </div>
             <div class="picker-row">
               <select id="pickPlayerA"></select>
               <button type="button" class="btn sm" onclick="addPickedPlayer('A')">Add</button>
             </div>
-            <textarea id="playersA" placeholder="One player name per line"></textarea>
+            <div class="roster-chips" id="chipsA"></div>
             <div id="nameAWrap">
               <label class="lbl" for="nameA">Team A Name</label>
               <input type="text" id="nameA" value="Team A" maxlength="24" oninput="syncBattingFirst()" />
             </div>
           </div>
+
           <div class="box">
-            <label class="lbl" id="lblB" for="playersB">Team B Players</label>
+            <div class="section-head" style="margin-bottom:6px;">
+              <label class="lbl" id="lblB" style="margin-bottom:0;">Team B Players (2–11)</label>
+              <span class="muted" id="countB">0/11</span>
+            </div>
+            <div class="add-line-row">
+              <input type="text" id="inputPlayerB" placeholder="Type player name..." maxlength="32" onkeydown="if(event.key==='Enter'){event.preventDefault();addRosterPlayer('B');}" />
+              <button type="button" class="btn sm primary" onclick="addRosterPlayer('B')">Add Player</button>
+            </div>
             <div class="picker-row">
               <select id="pickPlayerB"></select>
               <button type="button" class="btn sm" onclick="addPickedPlayer('B')">Add</button>
             </div>
-            <textarea id="playersB" placeholder="One player name per line"></textarea>
+            <div class="roster-chips" id="chipsB"></div>
             <div id="nameBWrap">
               <label class="lbl" for="nameB">Team B Name</label>
               <input type="text" id="nameB" value="Team B" maxlength="24" oninput="syncBattingFirst()" />
@@ -515,12 +532,18 @@
           </div>
         </div>
 
-        <div id="battingFirstWrap" style="margin-bottom:14px;">
-          <label class="lbl" for="battingFirst">Batting First</label>
-          <select id="battingFirst">
-            <option value="0">Team A</option>
-            <option value="1">Team B</option>
-          </select>
+        <div class="setup-grid" id="matchSettingsRow">
+          <div id="battingFirstWrap">
+            <label class="lbl" for="battingFirst">Batting First</label>
+            <select id="battingFirst">
+              <option value="0">Team A</option>
+              <option value="1">Team B</option>
+            </select>
+          </div>
+          <div id="wicketsToEndWrap">
+            <label class="lbl" for="wicketsToEnd">Wickets to End Innings (Match Setting)</label>
+            <input type="number" id="wicketsToEnd" value="10" min="1" max="50" />
+          </div>
         </div>
 
         <div class="setup-grid" style="margin-bottom:0;">
@@ -553,8 +576,9 @@
                 <div class="queue-strip" id="adminQueueStrip"></div>
               </div>
               <div class="crease-actions">
-                <button type="button" class="btn square" style="padding:9px;font-size:0.84rem;" onclick="swapStrike()">Swap Strike (S)</button>
-                <button type="button" class="btn square" style="padding:9px;font-size:0.84rem;" onclick="openBowlerModal()">Change Bowler</button>
+                <button type="button" class="btn square" style="padding:9px;font-size:0.82rem;" onclick="swapStrike()">Swap Strike (S)</button>
+                <button type="button" class="btn square" style="padding:9px;font-size:0.82rem;" onclick="openBowlerModal()">Bowler</button>
+                <button type="button" class="btn square" style="padding:9px;font-size:0.82rem;" id="keeperBtn" onclick="openKeeperModal()">Keeper</button>
               </div>
             </div>
 
@@ -573,9 +597,9 @@
                 <button class="key ext" onclick="openExtraModal('bye')">Bye</button>
                 <button class="key ext" onclick="openExtraModal('legbye')">Leg Bye</button>
               </div>
-              <div class="wkt-row" id="wktRow">
+              <div class="wkt-row six-out" id="wktRow">
                 <button class="key wkt" onclick="openWicketModal()">Wicket</button>
-                <button class="key sixout" id="sixOutBtn" onclick="recordSixAndOut()" style="display:none;">6 &amp; Out</button>
+                <button class="key sixout" id="sixOutBtn" onclick="recordSixAndOut()">6 &amp; Out</button>
               </div>
               <div class="util-row">
                 <button type="button" class="btn square" style="padding:10px;font-size:0.84rem;" id="undoBtn" onclick="undoLast()" disabled>Undo (U)</button>
@@ -656,9 +680,9 @@
       <h3>Wicket</h3>
       <p>Select dismissal details</p>
       <div style="margin-bottom:10px;"><label class="lbl">Delivery</label><select id="wktDelType"><option value="legal">Legal</option><option value="noball">No Ball</option><option value="wide">Wide</option></select></div>
-      <div style="margin-bottom:10px;"><label class="lbl">Batter</label><select id="wktBatter"></select></div>
+      <div style="margin-bottom:10px;"><label class="lbl">Batter</label><select id="wktBatter" onchange="syncWicketNextOptions()"></select></div>
       <div style="margin-bottom:10px;"><label class="lbl">Type</label><select id="wktType" onchange="toggleFielder()"><option>Bowled</option><option>Caught</option><option>Run Out</option><option>LBW</option><option>Stumped</option><option>Hit Wicket</option><option>Six and Out</option><option>Retired</option></select></div>
-      <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl">Fielder</label><select id="wktFielder"></select></div>
+      <div id="fielderBox" style="display:none;margin-bottom:10px;"><label class="lbl" id="fielderLabel">Fielder</label><select id="wktFielder"></select></div>
       <div id="completedRunsBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktCompletedRuns">Runs Completed Before Run Out</label><input type="number" id="wktCompletedRuns" value="0" min="0" max="6" /></div>
       <div style="margin-bottom:10px;"><label class="lbl">Next Batter</label><select id="wktNext" onchange="syncWicketBowlerOptions()"></select></div>
       <div id="wktNextBowlerBox" style="display:none;margin-bottom:10px;"><label class="lbl" for="wktNextBowler">Next Bowler</label><select id="wktNextBowler"></select></div>
@@ -677,6 +701,18 @@
       <div class="modal-actions">
         <button class="btn square" onclick="closeModal('bowlerModal')">Cancel</button>
         <button class="btn primary square" onclick="confirmBowler()">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="keeperModal" onclick="if(event.target===this) closeModal('keeperModal')">
+    <div class="modal">
+      <h3>Wicket-Keeper</h3>
+      <p>Choose wicket-keeper</p>
+      <select id="keeperSelect"></select>
+      <div class="modal-actions">
+        <button class="btn square" onclick="closeModal('keeperModal')">Cancel</button>
+        <button class="btn primary square" onclick="confirmKeeper()">Set</button>
       </div>
     </div>
   </div>
@@ -734,9 +770,9 @@
     const PENDING_SYNC_KEY = "bc_pending_sync_v1";
 
     const FORMAT_RULES = {
-      T20: { label: "T20", maxOvers: 20, singleInnings: false, isTest: false, sixAndOut: false },
-      ODI: { label: "ODI", maxOvers: 50, singleInnings: false, isTest: false, sixAndOut: false },
-      TEST: { label: "Test", maxOvers: null, singleInnings: false, isTest: true, sixAndOut: false },
+      T20: { label: "T20", maxOvers: 20, singleInnings: false, isTest: false, sixAndOut: true },
+      ODI: { label: "ODI", maxOvers: 50, singleInnings: false, isTest: false, sixAndOut: true },
+      TEST: { label: "Test", maxOvers: null, singleInnings: false, isTest: true, sixAndOut: true },
       BACKYARD: { label: "Backyard", maxOvers: null, rotations: 1, singleInnings: true, isTest: false, sixAndOut: true }
     };
 
@@ -761,6 +797,7 @@
     let syncTimers = {};
     let toastTimer = null;
     let lastSyncAt = null;
+    let setupRoster = { A: [], B: [] };
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1152,13 +1189,35 @@
       const opts = `<option value="">Add registered player...</option>` + players.map((p) => `<option value="${esc(p.username)}">${esc(p.username)}</option>`).join("");
       ["pickPlayerA", "pickPlayerB", "editPickAddPlayer"].forEach((id) => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
     }
+    function renderRosterChips(side) {
+      const list = setupRoster[side] || [];
+      const chipsEl = document.getElementById(side === "A" ? "chipsA" : "chipsB");
+      const countEl = document.getElementById(side === "A" ? "countA" : "countB");
+      if (countEl) countEl.textContent = `${list.length}/11`;
+      if (!chipsEl) return;
+      chipsEl.innerHTML = list.length
+        ? list.map((name, idx) => `<span class="queue-pill">${idx + 1}. ${esc(name)}<button type="button" class="pill-x" onclick="removeRosterPlayer('${side}', ${idx})" aria-label="Remove">×</button></span>`).join("")
+        : `<span class="muted">Add at least 2 players</span>`;
+    }
+    function addRosterPlayer(side, rawName = null, refocus = true) {
+      const input = document.getElementById(side === "A" ? "inputPlayerA" : "inputPlayerB");
+      const name = String(rawName ?? input.value ?? "").trim();
+      if (!name) return;
+      if (setupRoster[side].length >= 11) { toast("Max 11 players per team"); return; }
+      if (setupRoster[side].some((p) => norm(p) === norm(name))) { toast(`${name} already in team`); return; }
+      setupRoster[side].push(name);
+      if (rawName === null && input) { input.value = ""; if (refocus) input.focus(); }
+      renderRosterChips(side);
+    }
+    function removeRosterPlayer(side, idx) {
+      setupRoster[side].splice(idx, 1);
+      renderRosterChips(side);
+    }
     function addPickedPlayer(side) {
       const sel = document.getElementById(side === "A" ? "pickPlayerA" : "pickPlayerB");
       const name = sel.value.trim(); if (!name) return;
-      const ta = document.getElementById(side === "A" ? "playersA" : "playersB");
-      const lines = ta.value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-      if (!lines.some((l) => norm(l) === norm(name))) lines.push(name);
-      ta.value = lines.join("\n"); sel.value = "";
+      addRosterPlayer(side, name, false);
+      sel.value = "";
     }
     function fillAddPlayerFromPicker() {
       const v = document.getElementById("editPickAddPlayer").value.trim();
@@ -1167,6 +1226,10 @@
     function openNewMatchSetup() {
       if (!isAdmin()) return;
       populatePlayerPickers();
+      if (!setupRoster.A.length) setupRoster.A = ["Player A1", "Player A2"];
+      if (!setupRoster.B.length) setupRoster.B = ["Player B1", "Player B2"];
+      renderRosterChips("A");
+      renderRosterChips("B");
       ["loginScreen", "matchesPage", "statsPage", "adminPage", "matchScreen"].forEach((id) => { document.getElementById(id).style.display = "none"; });
       document.getElementById("setupScreen").style.display = "block";
       updateNavChrome();
@@ -1176,21 +1239,18 @@
       document.querySelectorAll(".fmt-btn").forEach((b) => b.classList.toggle("active", b.dataset.fmt === fmt));
       const isBy = fmt === "BACKYARD";
       document.getElementById("backyardOpts").style.display = isBy ? "grid" : "none";
-      document.getElementById("lblA").textContent = isBy ? "Batting Lineup" : "Team A Players";
-      document.getElementById("lblB").textContent = isBy ? "Fielding Lineup" : "Team B Players";
+      document.getElementById("lblA").textContent = isBy ? "Batting Lineup (2–11)" : "Team A Players (2–11)";
+      document.getElementById("lblB").textContent = isBy ? "Fielding Lineup (2–11)" : "Team B Players (2–11)";
       document.getElementById("nameAWrap").style.display = isBy ? "none" : "block";
       document.getElementById("nameBWrap").style.display = isBy ? "none" : "block";
       document.getElementById("battingFirstWrap").style.display = isBy ? "none" : "block";
+      document.getElementById("wicketsToEndWrap").style.display = isBy ? "none" : "block";
     }
     function syncBattingFirst() {
       const s = document.getElementById("battingFirst");
       s.options[0].text = document.getElementById("nameA").value.trim() || "Team A";
       s.options[1].text = document.getElementById("nameB").value.trim() || "Team B";
     }
-    const parseList = (raw, fb) => {
-      const arr = raw.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 11);
-      return arr.length >= 2 ? arr : [arr[0] || `${fb} 1`, `${fb} 2`];
-    };
 
     function createBatter(name, id) { return { id: id || name, baseName: name, name, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: true }; }
     function ensureBowler(inn, name) {
@@ -1207,9 +1267,10 @@
       inn.keeperIdx = inn.bowlingStats.indexOf(ensureBowler(inn, inn.fieldQueue[keeperSlot]));
     }
 
-    function buildBattingSlots(batP, bowlP) {
-      const n = Math.max(batP.length, bowlP.length, 2), counts = {}, slots = [];
-      for (let i = 0; i < n; i++) {
+    function buildBattingSlots(batP, bowlP, maxWickets = 10) {
+      const slotCount = Math.max(batP.length, bowlP.length, maxWickets + 1, 2);
+      const counts = {}, slots = [];
+      for (let i = 0; i < slotCount; i++) {
         const base = batP[i % batP.length];
         counts[base] = (counts[base] || 0) + 1;
         slots.push({ id: `p_${i}_${base}`, baseName: base, name: counts[base] > 1 ? `${base} (${counts[base]})` : base, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: "not out", hasBatted: false });
@@ -1221,9 +1282,10 @@
       const useRotation = Boolean(rules.singleInnings);
       const batQueue = [...match.players[teamIdx]];
       const fieldQueue = [...match.players[bowlIdx]];
+      const maxW = Number.isFinite(Number(rules.wicketsToEnd)) && Number(rules.wicketsToEnd) > 0 ? Math.floor(Number(rules.wicketsToEnd)) : 10;
       const battingStats = useRotation
         ? [createBatter(batQueue[0], "c0"), createBatter(batQueue[1] || batQueue[0], "c1")]
-        : buildBattingSlots(match.players[teamIdx], match.players[bowlIdx]);
+        : buildBattingSlots(match.players[teamIdx], match.players[bowlIdx], maxW);
       if (!useRotation) { battingStats[0].hasBatted = true; if (battingStats[1]) battingStats[1].hasBatted = true; }
       const bowlingStats = fieldQueue.map((name, i) => ({ id: `b_${i}_${name}`, name, legalBalls: 0, runs: 0, wickets: 0, maidens: 0 }));
       const inn = {
@@ -1242,15 +1304,22 @@
     function createMatch(initialStatus = "live") {
       if (!isAdmin()) return;
       const isBy = selectedFormat === "BACKYARD";
+      const pA = setupRoster.A.slice(0, 11);
+      const pB = setupRoster.B.slice(0, 11);
+      if (pA.length < 2 || pB.length < 2) {
+        toast("Each team needs at least 2 players (max 11)");
+        return;
+      }
       const nameA = isBy ? "Batting Lineup" : (document.getElementById("nameA").value.trim() || "Team A");
       const nameB = isBy ? "Fielding Lineup" : (document.getElementById("nameB").value.trim() || "Team B");
       const rules = { ...FORMAT_RULES[selectedFormat] };
       if (isBy) {
         const rot = Number(document.getElementById("backyardRotations").value);
         rules.rotations = Number.isFinite(rot) && rot > 0 ? Math.floor(rot) : null;
+      } else {
+        const wte = Number(document.getElementById("wicketsToEnd").value);
+        rules.wicketsToEnd = Number.isFinite(wte) && wte >= 1 ? Math.floor(wte) : 10;
       }
-      const pA = parseList(document.getElementById("playersA").value, nameA);
-      const pB = parseList(document.getElementById("playersB").value, nameB);
       const first = isBy ? 0 : Number(document.getElementById("battingFirst").value);
 
       match = {
@@ -1271,6 +1340,15 @@
       return `<span class="ball ${cls}">${esc(isW ? (b.label || "W") : (isDot ? "•" : (b.label || b.totalRuns)))}</span>`;
     }
 
+    function activeBattingLabel(m, inn) {
+      if (m.rules?.singleInnings) {
+        const s = inn.battingStats[inn.strikerIdx]?.baseName || inn.battingStats[inn.strikerIdx]?.name || "Batter 1";
+        const ns = inn.battingStats[inn.nonStrikerIdx]?.baseName || inn.battingStats[inn.nonStrikerIdx]?.name || "Batter 2";
+        return s === ns ? s : `${s} and ${ns}`;
+      }
+      return m.teams[inn.teamIndex];
+    }
+
     function buildScoreboardHtml(m, inn) {
       const st = matchStatus(m), isBy = Boolean(m.rules?.singleInnings);
       const badge = st === "completed" ? `<span class="badge-final">Final</span>` : st === "upcoming" ? `<span class="badge-upcoming">Upcoming</span>` : `<span class="badge-live"><span class="pulse"></span>Live</span>`;
@@ -1283,19 +1361,19 @@
         const s0 = latestTeamScore(m, 0), s1 = latestTeamScore(m, 1);
         teamsHtml = `<div class="teams-row"><div class="team-col ${st === "live" && inn.teamIndex === 0 ? "batting" : ""}"><div class="team-label">${esc(m.teams[0])}</div><div class="team-big">${s0 ? `${s0.wickets}/${s0.runs}` : "—"}</div><div class="team-sub">${s0 ? `${fmtOv(s0.legalBalls)} ov` : "Yet to bat"}</div></div><div class="vs-pill">VS</div><div class="team-col right ${st === "live" && inn.teamIndex === 1 ? "batting" : ""}"><div class="team-label">${esc(m.teams[1])}</div><div class="team-big">${s1 ? `${s1.wickets}/${s1.runs}` : "—"}</div><div class="team-sub">${s1 ? `${fmtOv(s1.legalBalls)} ov` : "Yet to bat"}</div></div></div>`;
       }
-      const statusText = st === "completed" ? m.resultText : st === "upcoming" ? "Match not started yet" : (inn.target !== null ? `${m.teams[inn.teamIndex]} need ${Math.max(0, inn.target - inn.runs)} runs` : `${m.teams[inn.teamIndex]} batting`);
+      const batLabel = activeBattingLabel(m, inn);
+      const statusText = st === "completed" ? m.resultText : st === "upcoming" ? "Match not started yet" : (inn.target !== null ? `${batLabel} need ${Math.max(0, inn.target - inn.runs)} runs` : `${batLabel} batting`);
       const crr = inn.legalBalls > 0 ? ((inn.runs / inn.legalBalls) * 6).toFixed(2) : "0.00";
       return `<div class="scoreboard"><div class="sb-meta"><span>${esc(m.format)} · Inn ${inn.inningsNumber}</span>${badge}</div>${teamsHtml}<div class="sb-status">${esc(statusText)}</div><div class="sb-foot"><span>CRR ${crr} · P'ship ${inn.partnershipRuns} (${inn.partnershipBalls}b)</span><div class="balls-strip">${inn.ballLog.slice(-6).map(ballBadge).join("") || `<span style="opacity:0.6;">No balls</span>`}</div></div></div>`;
     }
 
     function creaseHtml(inn) {
       const s = inn.battingStats[inn.strikerIdx], ns = inn.battingStats[inn.nonStrikerIdx], bw = inn.bowlingStats[inn.bowlerIdx], wk = inn.bowlingStats[inn.keeperIdx];
-      const wkRow = inn.useRotation ? `<div class="crease-item"><span class="muted">Keeper: <strong style="color:var(--ink);">${esc(wk?.name || "—")}</strong></span></div>` : "";
       return `
         <div class="crease-item on-strike"><span>● ${esc(s?.name || "—")}</span><span>${s ? `${s.runs} (${s.balls})` : ""}</span></div>
         <div class="crease-item"><span>${esc(ns?.name || "—")}</span><span>${ns ? `${ns.runs} (${ns.balls})` : ""}</span></div>
         <div class="crease-item"><span class="muted">Bowler: <strong style="color:var(--ink);">${esc(bw?.name || "—")}</strong></span><span>${bw ? `${bw.wickets}/${bw.runs} (${fmtOv(bw.legalBalls)})` : ""}</span></div>
-        ${wkRow}`;
+        <div class="crease-item"><span class="muted">Keeper: <strong style="color:var(--ink);">${esc(wk?.name || "—")}</strong></span></div>`;
     }
 
     function queueStripHtml(inn) {
@@ -1419,7 +1497,15 @@
     }
 
     function pushUndo() { undoStack.push(JSON.stringify(match)); if (undoStack.length > 140) undoStack.shift(); saveUndoForMatch(match.id, undoStack); }
-    function undoLast() { if (!isAdmin() || !undoStack.length) return; match = JSON.parse(undoStack.pop()); saveUndoForMatch(match.id, undoStack); updateUI(true); toast("Undid"); }
+    function undoLast() {
+      if (!isAdmin() || !undoStack.length) return;
+      match = JSON.parse(undoStack.pop());
+      saveUndoForMatch(match.id, undoStack);
+      const cur = match?.innings?.[match.currentIndex];
+      if (cur?.useRotation) syncBowlerAndKeeperIndices(cur);
+      updateUI(true);
+      toast("Undid");
+    }
     function swapStrike() { if (!isAdmin()) return; const cur = match?.innings?.[match.currentIndex]; if (!cur || cur.ended || match.matchComplete) return; [cur.strikerIdx, cur.nonStrikerIdx] = [cur.nonStrikerIdx, cur.strikerIdx]; updateUI(true); }
     function shouldSwapEnds(type, totalRuns) { return (type === "wide" || type === "noball") ? totalRuns % 2 === 0 : totalRuns % 2 === 1; }
 
@@ -1476,9 +1562,15 @@
     function openBowlerModal() {
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex]; if (!cur || cur.ended || match.matchComplete) return;
+      const creaseNames = new Set([
+        norm(cur.battingStats[cur.strikerIdx]?.baseName || cur.battingStats[cur.strikerIdx]?.name),
+        norm(cur.battingStats[cur.nonStrikerIdx]?.baseName || cur.battingStats[cur.nonStrikerIdx]?.name)
+      ]);
       const names = cur.useRotation ? cur.fieldQueue : cur.bowlingStats.map((b) => b.name);
+      const eligible = names.map((name, i) => ({ name, i })).filter((x) => !creaseNames.has(norm(x.name)));
+      const pool = eligible.length ? eligible : names.map((name, i) => ({ name, i }));
       const currentName = cur.bowlingStats[cur.bowlerIdx]?.name;
-      document.getElementById("bowlerSelect").innerHTML = names.map((name, i) => `<option value="${i}" ${name === currentName ? "selected" : ""}>${esc(name)}</option>`).join("");
+      document.getElementById("bowlerSelect").innerHTML = pool.map((x) => `<option value="${x.i}" ${x.name === currentName ? "selected" : ""}>${esc(x.name)}</option>`).join("");
       openModal("bowlerModal");
     }
 
@@ -1486,9 +1578,13 @@
       if (!isAdmin()) return;
       const cur = match?.innings?.[match.currentIndex]; if (!cur) return;
       const idx = Number(document.getElementById("bowlerSelect").value);
+      const creaseNames = new Set([
+        norm(cur.battingStats[cur.strikerIdx]?.baseName || cur.battingStats[cur.strikerIdx]?.name),
+        norm(cur.battingStats[cur.nonStrikerIdx]?.baseName || cur.battingStats[cur.nonStrikerIdx]?.name)
+      ]);
       if (cur.useRotation) {
         const chosen = cur.fieldQueue[idx];
-        if (chosen) {
+        if (chosen && !creaseNames.has(norm(chosen))) {
           if (idx === 0) cur.bowlingSlot = 0;
           else if (idx === 1) cur.bowlingSlot = 1;
           else {
@@ -1497,18 +1593,62 @@
           }
           syncBowlerAndKeeperIndices(cur);
         }
-      } else cur.bowlerIdx = idx;
+      } else {
+        const chosenName = cur.bowlingStats[idx]?.name;
+        if (chosenName && !creaseNames.has(norm(chosenName))) cur.bowlerIdx = idx;
+      }
       closeModal("bowlerModal"); updateUI(true);
+    }
+
+    function openKeeperModal() {
+      if (!isAdmin() || isBackyardMatch()) return;
+      const cur = match?.innings?.[match.currentIndex]; if (!cur || cur.ended || match.matchComplete) return;
+      const names = cur.bowlingStats.map((b) => b.name);
+      document.getElementById("keeperSelect").innerHTML = names.map((name, i) => `<option value="${i}" ${i === cur.keeperIdx ? "selected" : ""}>${esc(name)}</option>`).join("");
+      openModal("keeperModal");
+    }
+
+    function confirmKeeper() {
+      if (!isAdmin() || isBackyardMatch()) return;
+      const cur = match?.innings?.[match.currentIndex]; if (!cur) return;
+      cur.keeperIdx = Number(document.getElementById("keeperSelect").value);
+      closeModal("keeperModal"); updateUI(true);
+    }
+
+    function syncWicketNextOptions() {
+      const cur = match?.innings?.[match.currentIndex];
+      if (!cur || !cur.useRotation) return;
+      const outIdx = Number(document.getElementById("wktBatter").value);
+      const otherIdx = outIdx === cur.strikerIdx ? cur.nonStrikerIdx : cur.strikerIdx;
+      const otherName = norm(cur.battingStats[otherIdx]?.baseName || cur.battingStats[otherIdx]?.name);
+      const nextEl = document.getElementById("wktNext");
+      const prevNext = nextEl.value;
+      const eligible = cur.fieldQueue.filter((name) => norm(name) !== otherName);
+      const pool = eligible.length ? eligible : cur.fieldQueue;
+      nextEl.innerHTML = pool.map((name) => {
+        const idx = cur.fieldQueue.indexOf(name);
+        return `<option value="${esc(name)}">${idx + 1}. ${esc(name)}</option>`;
+      }).join("");
+      if (pool.includes(prevNext)) nextEl.value = prevNext;
+      else if (pool.length) nextEl.value = pool[0];
+      syncWicketBowlerOptions();
     }
 
     function syncWicketBowlerOptions() {
       const cur = match?.innings?.[match.currentIndex];
       if (!cur || !cur.useRotation) return;
-      const nextBatter = document.getElementById("wktNext").value;
+      const outIdx = Number(document.getElementById("wktBatter").value);
+      const otherIdx = outIdx === cur.strikerIdx ? cur.nonStrikerIdx : cur.strikerIdx;
+      const otherName = norm(cur.battingStats[otherIdx]?.baseName || cur.battingStats[otherIdx]?.name);
+      const nextBatter = norm(document.getElementById("wktNext").value);
       const nextBowlerEl = document.getElementById("wktNextBowler");
       const prevBowler = nextBowlerEl.value;
-      const eligibleBowlers = cur.fieldQueue.filter((name) => norm(name) !== norm(nextBatter));
-      const pool = eligibleBowlers.length ? eligibleBowlers : cur.fieldQueue;
+      const eligibleBowlers = cur.fieldQueue.filter((name) => {
+        const n = norm(name);
+        return n !== nextBatter && n !== otherName;
+      });
+      const fallbackBowlers = cur.fieldQueue.filter((name) => norm(name) !== nextBatter);
+      const pool = eligibleBowlers.length ? eligibleBowlers : (fallbackBowlers.length ? fallbackBowlers : cur.fieldQueue);
       nextBowlerEl.innerHTML = pool.map((name) => {
         const idx = cur.fieldQueue.indexOf(name);
         return `<option value="${esc(name)}">${idx + 1}. ${esc(name)}</option>`;
@@ -1525,30 +1665,28 @@
       const fielderSource = cur.useRotation ? cur.fieldQueue : cur.bowlingStats.map((f) => f.name);
       document.getElementById("wktFielder").innerHTML = `<option value="">— None —</option>` + fielderSource.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
       const runsInput = document.getElementById("wktCompletedRuns"); if (runsInput) runsInput.value = "0";
-      const next = document.getElementById("wktNext");
       const bowlerBox = document.getElementById("wktNextBowlerBox");
-      const nextBowler = document.getElementById("wktNextBowler");
 
       if (cur.useRotation) {
-        next.innerHTML = cur.fieldQueue.map((name, i) => `<option value="${esc(name)}">${i + 1}. ${esc(name)}</option>`).join("");
         bowlerBox.style.display = "block";
-        const defaultBowler = cur.fieldQueue[cur.bowlingSlot] || cur.fieldQueue[0] || "";
-        nextBowler.value = defaultBowler;
-        syncWicketBowlerOptions();
+        syncWicketNextOptions();
       } else {
         bowlerBox.style.display = "none";
+        const next = document.getElementById("wktNext");
         const av = cur.battingStats.map((b, i) => ({ b, i })).filter(({ b, i }) => !b.out && i !== cur.strikerIdx && i !== cur.nonStrikerIdx);
         next.innerHTML = av.length ? av.map(({ b, i }) => `<option value="${i}">${esc(b.name)}</option>`).join("") : `<option value="-1">All Out</option>`;
       }
       const sixOutOpt = document.querySelector('#wktType option[value="Six and Out"]');
-      if (sixOutOpt) sixOutOpt.style.display = match.rules.sixAndOut ? "block" : "none";
+      if (sixOutOpt) sixOutOpt.style.display = "block";
       document.getElementById("wktType").value = "Bowled";
       toggleFielder(); openModal("wicketModal");
     }
 
     function toggleFielder() {
       const t = document.getElementById("wktType").value;
-      document.getElementById("fielderBox").style.display = (t === "Caught" || t === "Run Out" || t === "Stumped") ? "block" : "none";
+      const showFielder = t === "Caught" || t === "Run Out" || t === "Stumped";
+      document.getElementById("fielderBox").style.display = showFielder ? "block" : "none";
+      document.getElementById("fielderLabel").textContent = t === "Run Out" ? "Fielder (Credited Wicket)" : "Fielder";
       document.getElementById("completedRunsBox").style.display = t === "Run Out" ? "block" : "none";
     }
 
@@ -1566,18 +1704,33 @@
       }
 
       bat.dismissal = isSixOut ? `6 & out b ${bowl.name}` : type === "Bowled" ? `b ${bowl.name}` : type === "Caught" ? `${fielder ? "c " + fielder + " " : ""}b ${bowl.name}` : type === "Run Out" ? `run out${fielder ? " (" + fielder + ")" : ""}` : `${type.toLowerCase()} b ${bowl.name}`;
-      if (legal && type !== "Run Out" && type !== "Retired") bowl.wickets += 1;
+
+      if (type === "Run Out") {
+        const creditedFielder = fielder || bowl.name;
+        const fStat = ensureBowler(cur, creditedFielder);
+        fStat.wickets += 1;
+      } else if (legal && type !== "Retired") {
+        bowl.wickets += 1;
+      }
+
       if (legal) { bowl.legalBalls += 1; cur.legalBalls += 1; cur.partnershipBalls += 1; }
       cur.wickets += 1;
       cur.fow.push({ wicket: cur.wickets, runs: cur.runs, overs: fmtOv(cur.legalBalls), batter: bat.name, dismissal: bat.dismissal });
-      cur.ballLog.push({ totalRuns: isSixOut ? 6 : (runsBeforeOut + pen), isWicket: true, isLegal: legal, type: isSixOut ? "sixout" : "wicket", label: isSixOut ? "6W" : (legal ? "W" : `W+${delType === "noball" ? "nb" : "w"}`), bowler: bowl.name, batter: bat.name });
+      cur.ballLog.push({ totalRuns: isSixOut ? 6 : (runsBeforeOut + pen), isWicket: true, isLegal: legal, type: isSixOut ? "sixout" : "wicket", label: isSixOut ? "6W" : (legal ? "W" : `W+${delType === "noball" ? "nb" : "w"}`), bowler: type === "Run Out" ? (fielder || bowl.name) : bowl.name, batter: bat.name });
 
       if (cur.useRotation) {
         const outBase = bat.baseName || bat.name;
-        const incName = chosenNextBatter || cur.fieldQueue[0] || outBase;
+        const otherIdx = outIdx === cur.strikerIdx ? cur.nonStrikerIdx : cur.strikerIdx;
+        const otherName = norm(cur.battingStats[otherIdx]?.baseName || cur.battingStats[otherIdx]?.name);
+        let incName = chosenNextBatter;
+        if (!incName || norm(incName) === otherName || !cur.fieldQueue.includes(incName)) {
+          incName = cur.fieldQueue.find((n) => norm(n) !== otherName) || cur.fieldQueue[0] || outBase;
+        }
         let safeBowler = chosenNextBowler;
-        if (!safeBowler || norm(safeBowler) === norm(incName) || !cur.fieldQueue.includes(safeBowler)) {
-          safeBowler = cur.fieldQueue.find((n) => norm(n) !== norm(incName)) || bowl.name;
+        if (!safeBowler || norm(safeBowler) === norm(incName) || norm(safeBowler) === otherName || !cur.fieldQueue.includes(safeBowler)) {
+          safeBowler = cur.fieldQueue.find((n) => norm(n) !== norm(incName) && norm(n) !== otherName)
+            || cur.fieldQueue.find((n) => norm(n) !== norm(incName))
+            || bowl.name;
         }
         cur.fieldQueue = cur.fieldQueue.filter((n) => n !== incName);
         const qIdx = cur.battingQueue.findIndex((n) => norm(n) === norm(outBase));
@@ -1647,7 +1800,8 @@
         const maxOuts = match.rules.rotations ? match.rules.rotations * totalPlayers : null;
         if (maxOuts !== null && cur.wickets >= maxOuts) { cur.ended = true; cur.endReason = "Complete"; }
       } else {
-        const maxBalls = match.rules.maxOvers ? match.rules.maxOvers * 6 : null, maxW = Math.min(10, Math.max(1, cur.battingStats.length - 1));
+        const maxBalls = match.rules.maxOvers ? match.rules.maxOvers * 6 : null;
+        const maxW = Number.isFinite(Number(match.rules.wicketsToEnd)) && Number(match.rules.wicketsToEnd) > 0 ? Number(match.rules.wicketsToEnd) : 10;
         if (cur.wickets >= maxW) { cur.ended = true; cur.endReason = "All out"; }
         else if (maxBalls !== null && cur.legalBalls >= maxBalls) { cur.ended = true; cur.endReason = "Overs complete"; }
         else if (cur.target !== null && cur.runs >= cur.target) { cur.ended = true; cur.endReason = "Target reached"; }
@@ -1695,11 +1849,12 @@
       if (cur.useRotation) { qWrap.style.display = "block"; document.getElementById("adminQueueStrip").innerHTML = queueStripHtml(cur); } else qWrap.style.display = "none";
 
       const isBy = isBackyardMatch();
+      document.getElementById("keeperBtn").style.display = isBy ? "none" : "block";
       document.querySelector("#keypadCard .runs-pad").style.display = match.matchComplete ? "none" : "grid";
       document.querySelector("#keypadCard .extras-pad").style.display = match.matchComplete ? "none" : "grid";
       document.getElementById("wktRow").style.display = match.matchComplete ? "none" : "grid";
-      document.getElementById("wktRow").classList.toggle("six-out", match.rules.sixAndOut);
-      document.getElementById("sixOutBtn").style.display = match.rules.sixAndOut ? "block" : "none";
+      document.getElementById("wktRow").classList.toggle("six-out", true);
+      document.getElementById("sixOutBtn").style.display = "block";
       document.getElementById("declareBtn").style.display = match.rules.isTest && !cur.ended && !match.matchComplete ? "inline-block" : "none";
       document.getElementById("backyardLineupsBtn").style.display = isBy ? "inline-block" : "none";
       document.getElementById("backyardExtendBtn").style.display = isBy ? "inline-block" : "none";
